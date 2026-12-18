@@ -267,7 +267,7 @@
 
             <div class="full hidden" id="manualSchoolWrap">
               <label>اكتب اسم المدرسة يدويًا <span class="req">*</span></label>
-              <input type="text" id="manualSchoolName" placeholder="اكتب اسم المدرسة كاملًا" />
+              <input type="text" id="manualSchoolName" placeholder="اكتب اسم المدرسة كاملًا" oninput="syncSearchSchoolName()" />
             </div>
 
             <div class="full" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px dashed #e2e8f0;">
@@ -283,8 +283,9 @@
           </div>
           <div class="grid">
             <div class="full">
-              <label>اسم الطالب <span class="req">*</span></label>
-              <input type="text" id="studentName" required placeholder="الاسم رباعي كما في شهادة الميلاد" />
+              <label>اسم الطالب رباعي <span class="req">*</span></label>
+              <input type="text" id="studentName" required placeholder="اكتب الاسم رباعيًا كاملًا كما في شهادة الميلاد (بدون أرقام)" />
+              <div class="hint">ملاحظة: الأسماء المركبة مثل (عبد الرحمن / نجم الدين / حسب الله) تُحسب بشكل طبيعي</div>
             </div>
 
             <div>
@@ -296,7 +297,7 @@
 
             <div>
               <label>نوع الإعاقة <span class="req">*</span></label>
-              <select id="disabilityType" required>
+              <select id="disabilityType" required onchange="updateIqHint()">
                 <option value="">-- اختر نوع الإعاقة --</option>
                 <option value="إعاقة ذهنية بسيطة">إعاقة ذهنية بسيطة</option>
                 <option value="اضطراب طيف التوحد">اضطراب طيف التوحد</option>
@@ -312,8 +313,9 @@
             </div>
 
             <div>
-              <label>درجة الذكاء</label>
-              <input type="text" id="iqScore" placeholder="مثال: 72" />
+              <label>درجة الذكاء / المقياس</label>
+              <input type="text" id="iqScore" inputmode="decimal" placeholder="مثال: 68 أو 33 (لكارز)" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" />
+              <div class="hint" id="iqHint">اختر نوع الإعاقة لعرض النطاق المعتاد</div>
             </div>
 
             <div>
@@ -333,7 +335,7 @@
             </div>
 
             <div>
-              <label>العمر</label>
+              <label>العمر (بتاريخ اليوم)</label>
               <input type="text" id="age" placeholder="يُحسب تلقائيًا" />
             </div>
 
@@ -359,7 +361,7 @@
         </div>
 
         <div class="section-title no-print">
-          <span>الطلاب المسجلون للمدرسة</span>
+          <span>الطلاب المسجلون للمدرسة <span id="schoolTotalBadge" style="font-size:0.88rem; color:#0f766e;"></span></span>
           <button type="button" class="btn-secondary" onclick="printSection('list')">طباعة كشف المدرسة</button>
         </div>
 
@@ -376,19 +378,18 @@
           <table>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>مسلسل</th>
+                <th>م</th>
+                <th>الكود</th>
                 <th>اسم الطالب</th>
                 <th>الصف الدراسي</th>
                 <th>نوع الإعاقة</th>
                 <th>درجة الذكاء</th>
-                <th>الرقم القومي</th>
                 <th>تاريخ الميلاد</th>
                 <th>العمر</th>
               </tr>
             </thead>
             <tbody id="studentsBody">
-              <tr><td colspan="9" style="text-align:center; color:#64748b;">اختر المدرسة واضغط بحث</td></tr>
+              <tr><td colspan="8" style="text-align:center; color:#64748b;">اختر المدرسة واضغط بحث</td></tr>
             </tbody>
           </table>
         </div>
@@ -396,6 +397,91 @@
         <div class="print-only" style="margin-top:28px; display:flex; justify-content:space-between; font-size:12px;">
           <div>مسؤول الدمج بالمدرسة: ............................</div>
           <div>يعتمد / مدير المدرسة: ............................</div>
+        </div>
+      </div>
+
+      <!-- صندوق التعديل / الحذف / التراجع عن الحذف -->
+      <div class="card no-print">
+        <div class="section-title">
+          <span>تعديل أو حذف طالب أو التراجع عن الحذف (بالرقم القومي)</span>
+        </div>
+        <div class="search-row">
+          <div>
+            <label>أدخل الرقم القومي للطالب (14 رقمًا)</label>
+            <input type="text" id="deleteNidInput" maxlength="14" inputmode="numeric" placeholder="14 رقمًا" oninput="this.value=this.value.replace(/\D/g,'').slice(0,14)" />
+          </div>
+          <button type="button" class="btn-primary" onclick="lookupStudentByNid()">عرض اسم الطالب</button>
+        </div>
+
+        <!-- صندوق بيانات الطالب (تعديل أو حذف) -->
+        <div id="deletePreviewBox" class="hidden" style="margin-top:14px; padding:14px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:10px;">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">بيانات الطالب المسجل:</div>
+          <div id="deleteStudentDetails" style="font-size:0.92rem; margin-bottom:12px;"></div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button type="button" onclick="toggleEditPanel()" style="padding:8px 16px; background:#1d4ed8; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">تعديل البيانات</button>
+            <button type="button" onclick="toggleDeletePanel()" style="padding:8px 16px; background:#dc2626; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">حذف الطالب</button>
+          </div>
+
+          <!-- لوحة التعديل -->
+          <div id="editPanel" class="hidden" style="padding:12px; background:#fff; border:1px solid #bfdbfe; border-radius:8px; margin-top:8px;">
+            <div class="grid">
+              <div class="full">
+                <label>اسم الطالب رباعي</label>
+                <input type="text" id="editStudentName" />
+              </div>
+              <div>
+                <label>الصف الدراسي</label>
+                <select id="editGrade"></select>
+              </div>
+              <div>
+                <label>نوع الإعاقة</label>
+                <select id="editDisabilityType">
+                  <option value="إعاقة ذهنية بسيطة">إعاقة ذهنية بسيطة</option>
+                  <option value="اضطراب طيف التوحد">اضطراب طيف التوحد</option>
+                  <option value="متلازمة داون">متلازمة داون</option>
+                  <option value="شلل دماغي">شلل دماغي</option>
+                  <option value="إعاقة حركية">إعاقة حركية</option>
+                  <option value="ضعف بصر">ضعف بصر</option>
+                  <option value="كف بصر">كف بصر</option>
+                  <option value="ضعف سمع">ضعف سمع</option>
+                  <option value="صعوبات تعلم / بطء تعلم">صعوبات تعلم / بطء تعلم</option>
+                  <option value="أخرى">أخرى (تُذكر في الملاحظات)</option>
+                </select>
+              </div>
+              <div>
+                <label>درجة الذكاء</label>
+                <input type="text" id="editIqScore" inputmode="decimal" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" />
+              </div>
+              <div>
+                <label>تليفون ولي الأمر</label>
+                <input type="tel" id="editParentPhone" maxlength="11" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" />
+              </div>
+              <div class="full">
+                <label>ملاحظات</label>
+                <input type="text" id="editNotes" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" id="confirmEditBtn" onclick="saveEditedStudent()" style="padding:9px 18px; background:#0f766e; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">حفظ التعديلات</button>
+            </div>
+          </div>
+
+          <!-- لوحة تأكيد الحذف -->
+          <div id="deletePanel" class="hidden" style="padding:12px; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; margin-top:8px;">
+            <div style="margin-bottom:10px;">
+              <label>سبب الحذف</label>
+              <input type="text" id="deleteReasonInput" placeholder="مثال: الطالب انتقل للمرحلة الإعدادية / مسجل بالخطأ" />
+            </div>
+            <button type="button" id="confirmDeleteBtn" onclick="confirmDeleteFoundStudent()" style="padding:9px 18px; background:#dc2626; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">تأكيد حذف الطالب</button>
+          </div>
+        </div>
+
+        <!-- صندوق التراجع عن الحذف والاستعادة -->
+        <div id="restorePreviewBox" class="hidden" style="margin-top:14px; padding:14px; border:1px solid #93c5fd; background:#eff6ff; border-radius:10px;">
+          <div style="font-weight:700; color:#1e40af; margin-bottom:8px;">طالب محذوف مسبقًا (يمكن استعادته):</div>
+          <div id="restoreStudentDetails" style="font-size:0.92rem; margin-bottom:10px;"></div>
+          <button type="button" id="confirmRestoreBtn" onclick="restoreStudentAction()" style="padding:10px 18px; background:#15803d; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">التراجع عن الحذف واستعادة الطالب</button>
         </div>
       </div>
     </div>
@@ -677,7 +763,21 @@
       'الأول الثانوي الفني', 'الثاني الثانوي الفني', 'الثالث الثانوي الفني'
     ];
 
+    const IQ_RULES = {
+      'إعاقة ذهنية بسيطة': { hint: 'النطاق المعتاد: 60 – 70', check: n => n >= 60 && n <= 70, label: '60 – 70' },
+      'شلل دماغي': { hint: 'النطاق المعتاد: 60 – 70', check: n => n >= 60 && n <= 70, label: '60 – 70' },
+      'متلازمة داون': { hint: 'النطاق المعتاد: 60 – 70', check: n => n >= 60 && n <= 70, label: '60 – 70' },
+      'صعوبات تعلم / بطء تعلم': { hint: 'النطاق المعتاد: 70 – 84', check: n => n >= 70 && n <= 84, label: '70 – 84' },
+      'اضطراب طيف التوحد': {
+        hint: 'النطاق المعتاد: 30 – 36.5 (كارز) أو 80 – 110 (جيليام)',
+        check: n => (n >= 30 && n <= 36.5) || (n >= 80 && n <= 110),
+        label: '30 – 36.5 (كارز) أو 80 – 110 (جيليام)'
+      }
+    };
+
     let ADMIN_SCHOOLS_CACHE = [];
+    let FOUND_STUDENT_TO_DELETE = null;
+    let FOUND_STUDENT_TO_RESTORE = null;
 
     async function callApi(action, payload) {
       const response = await fetch(APPS_SCRIPT_URL, {
@@ -687,14 +787,38 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(Object.assign({ action: action }, payload || {}))
       });
-      if (!response.ok) {
-        throw new Error('HTTP ' + response.status);
-      }
+      if (!response.ok) throw new Error('HTTP ' + response.status);
       return await response.json();
     }
 
     function normAr(s) {
       return String(s || '').trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+    }
+
+    function isQuadName(name) {
+      const clean = String(name || '').trim().replace(/\s+/g, ' ');
+      if (!clean || /\d/.test(clean)) return false;
+      return clean.split(' ').filter(Boolean).length >= 4;
+    }
+
+    function validateIqClient(disabilityType, iqStr) {
+      const val = String(iqStr || '').trim();
+      if (!val) return { ok: true };
+      if (!/^\d+(\.\d+)?$/.test(val)) {
+        return { ok: false, msg: 'درجة الذكاء يجب أن تكون رقمًا صحيحًا أو عشريًا فقط.' };
+      }
+      const n = Number(val);
+      if (n < 20 || n > 160) {
+        return { ok: false, msg: 'درجة الذكاء يجب أن تكون بين 20 و 160.' };
+      }
+      const rule = IQ_RULES[disabilityType];
+      if (rule && !rule.check(n)) {
+        const proceed = confirm(
+          'تنبيه للدقة: الدرجة (' + val + ') خارج النطاق المعتاد لحالة "' + disabilityType + '" (' + rule.label + ').\n\nهل أنت متأكد أن الدرجة مكتوبة هكذا في التقرير الطبي؟'
+        );
+        if (!proceed) return { ok: false, silent: true };
+      }
+      return { ok: true };
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -707,6 +831,14 @@
           opt.value = s[1];
           dl.appendChild(opt);
         }
+      });
+
+      const editGrade = document.getElementById('editGrade');
+      ALL_GRADES.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = g;
+        editGrade.appendChild(opt);
       });
 
       const saved = localStorage.getItem('inclusion_school_v4');
@@ -776,6 +908,11 @@
       document.getElementById('schoolCountHint').textContent = 'المدارس المعروضة: ' + pool.length + ' مدرسة';
     }
 
+    function syncSearchSchoolName() {
+      const active = getActiveSchoolName();
+      if (active) document.getElementById('searchSchoolName').value = active;
+    }
+
     function onSchoolSelectChange() {
       const select = document.getElementById('schoolSelect');
       const val = select.value;
@@ -793,6 +930,7 @@
           updateGradeOptions();
         }
       }
+      syncSearchSchoolName();
     }
 
     function updateGradeOptions() {
@@ -809,6 +947,18 @@
         gradeSelect.appendChild(opt);
       });
       if (prev && list.includes(prev)) gradeSelect.value = prev;
+    }
+
+    function updateIqHint() {
+      const dType = document.getElementById('disabilityType').value;
+      const hintEl = document.getElementById('iqHint');
+      if (IQ_RULES[dType]) {
+        hintEl.textContent = IQ_RULES[dType].hint;
+      } else if (dType) {
+        hintEl.textContent = 'اكتب الدرجة رقميًا كما في التقرير الطبي (إن وجدت)';
+      } else {
+        hintEl.textContent = 'اختر نوع الإعاقة لعرض النطاق المعتاد';
+      }
     }
 
     function getActiveSchoolName() {
@@ -834,6 +984,7 @@
       document.getElementById('schoolSearchInput').value = '';
       document.getElementById('manualSchoolName').value = '';
       document.getElementById('manualSchoolWrap').classList.add('hidden');
+      document.getElementById('searchSchoolName').value = '';
       renderSchoolOptions();
       updateGradeOptions();
     }
@@ -940,11 +1091,23 @@
       e.preventDefault();
       const schoolName = getActiveSchoolName();
       const schoolType = document.getElementById('schoolType').value;
+      const studentName = document.getElementById('studentName').value.trim();
+      const disabilityType = document.getElementById('disabilityType').value;
+      const iqScore = document.getElementById('iqScore').value.trim();
       const nationalId = document.getElementById('nationalId').value.trim();
       const parentPhone = document.getElementById('parentPhone').value.trim();
 
       if (!schoolName || !schoolType) {
         showAlert('error', 'برجاء اختيار نوع المدرسة واسم المدرسة.');
+        return;
+      }
+      if (!isQuadName(studentName)) {
+        showAlert('error', 'برجاء كتابة اسم الطالب رباعيًا (4 مقاطع على الأقل) وبدون أرقام.');
+        return;
+      }
+      const iqCheck = validateIqClient(disabilityType, iqScore);
+      if (!iqCheck.ok) {
+        if (!iqCheck.silent) showAlert('error', iqCheck.msg);
         return;
       }
       if (!parseNationalId(nationalId)) {
@@ -961,10 +1124,10 @@
       const payload = {
         schoolName: schoolName,
         schoolType: schoolType,
-        studentName: document.getElementById('studentName').value,
+        studentName: studentName,
         grade: document.getElementById('grade').value,
-        disabilityType: document.getElementById('disabilityType').value,
-        iqScore: document.getElementById('iqScore').value,
+        disabilityType: disabilityType,
+        iqScore: iqScore,
         parentPhone: parentPhone,
         nationalId: nationalId,
         birthDate: document.getElementById('birthDate').value,
@@ -984,6 +1147,7 @@
             document.getElementById(id).value = '';
           });
           document.getElementById('idCounter').textContent = '0 / 14 رقم (سيتم حساب تاريخ الميلاد والعمر تلقائيًا)';
+          updateIqHint();
         } else {
           showAlert('error', res.message);
         }
@@ -999,27 +1163,31 @@
       const schoolName = document.getElementById('searchSchoolName').value.trim();
       const schoolType = document.getElementById('schoolType').value;
       const tbody = document.getElementById('studentsBody');
+      const badge = document.getElementById('schoolTotalBadge');
+
       if (!schoolName) {
         showAlert('error', 'اختر أو اكتب اسم المدرسة أولًا.');
         return;
       }
       document.getElementById('printSchoolTitle').textContent = 'كشف طلاب الدمج - مدرسة: ' + schoolName;
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">جاري التحميل...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">جاري التحميل...</td></tr>';
+      badge.textContent = '';
 
       try {
         const res = await callApi('getStudentsBySchool', { schoolName: schoolName, schoolType: schoolType });
         if (!res.ok) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#dc2626;">' + res.message + '</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#dc2626;">' + res.message + '</td></tr>';
           return;
         }
+        badge.textContent = '(الإجمالي: ' + res.students.length + ' طالب)';
         if (!res.students.length) {
-          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#64748b;">لا يوجد طلاب مسجلون لهذه المدرسة حتى الآن.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b;">لا يوجد طلاب مسجلون لهذه المدرسة حتى الآن.</td></tr>';
           return;
         }
         tbody.innerHTML = '';
-        res.students.forEach(s => {
+        res.students.forEach((s, idx) => {
           const tr = document.createElement('tr');
-          [s.id, s.serial, s.studentName, s.grade, s.disabilityType, s.iqScore || '-', s.nationalId, s.birthDate || '-', s.age || '-'].forEach(val => {
+          [idx + 1, s.id, s.studentName, s.grade, s.disabilityType, s.iqScore || '-', s.birthDate || '-', s.age || '-'].forEach(val => {
             const td = document.createElement('td');
             td.textContent = val;
             tr.appendChild(td);
@@ -1027,7 +1195,184 @@
           tbody.appendChild(tr);
         });
       } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#dc2626;">حدث خطأ: ' + err.message + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#dc2626;">حدث خطأ: ' + err.message + '</td></tr>';
+      }
+    }
+
+    function toggleEditPanel() {
+      document.getElementById('editPanel').classList.toggle('hidden');
+      document.getElementById('deletePanel').classList.add('hidden');
+    }
+
+    function toggleDeletePanel() {
+      document.getElementById('deletePanel').classList.toggle('hidden');
+      document.getElementById('editPanel').classList.add('hidden');
+    }
+
+    async function lookupStudentByNid() {
+      const nid = document.getElementById('deleteNidInput').value.trim();
+      const delBox = document.getElementById('deletePreviewBox');
+      const resBox = document.getElementById('restorePreviewBox');
+      delBox.classList.add('hidden');
+      resBox.classList.add('hidden');
+      document.getElementById('editPanel').classList.add('hidden');
+      document.getElementById('deletePanel').classList.add('hidden');
+      FOUND_STUDENT_TO_DELETE = null;
+      FOUND_STUDENT_TO_RESTORE = null;
+
+      if (!/^\d{14}$/.test(nid)) {
+        showAlert('error', 'أدخل الرقم القومي كاملًا (14 رقمًا) للبحث.');
+        return;
+      }
+
+      try {
+        const res = await callApi('findStudentByNationalId', { nationalId: nid });
+        if (!res.ok) {
+          showAlert('error', res.message);
+          return;
+        }
+        document.getElementById('alertBox').className = 'alert';
+
+        if (res.status === 'ACTIVE') {
+          const st = res.student;
+          FOUND_STUDENT_TO_DELETE = { id: st.id, nationalId: nid, name: st.studentName };
+          document.getElementById('deleteStudentDetails').textContent =
+            'الاسم: ' + st.studentName +
+            ' | المدرسة: ' + st.schoolName +
+            ' | الصف: ' + st.grade +
+            ' | الإعاقة: ' + st.disabilityType;
+
+          document.getElementById('editStudentName').value = st.studentName || '';
+          document.getElementById('editGrade').value = st.grade || '';
+          document.getElementById('editDisabilityType').value = st.disabilityType || '';
+          document.getElementById('editIqScore').value = st.iqScore || '';
+          document.getElementById('editParentPhone').value = st.parentPhone || '';
+          document.getElementById('editNotes').value = st.notes || '';
+
+          delBox.classList.remove('hidden');
+        } else if (res.status === 'DELETED') {
+          FOUND_STUDENT_TO_RESTORE = { id: res.student.id, nationalId: nid, name: res.student.studentName };
+          document.getElementById('restoreStudentDetails').textContent =
+            'الاسم: ' + res.student.studentName +
+            ' | المدرسة: ' + res.student.schoolName +
+            ' | الصف: ' + res.student.grade +
+            ' | تاريخ الحذف: ' + (res.student.deletedAt || '-');
+          resBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        showAlert('error', 'تعذر البحث: ' + err.message);
+      }
+    }
+
+    async function saveEditedStudent() {
+      if (!FOUND_STUDENT_TO_DELETE) return;
+      const studentName = document.getElementById('editStudentName').value.trim();
+      const disabilityType = document.getElementById('editDisabilityType').value;
+      const iqScore = document.getElementById('editIqScore').value.trim();
+      const parentPhone = document.getElementById('editParentPhone').value.trim();
+
+      if (!isQuadName(studentName)) {
+        showAlert('error', 'برجاء كتابة اسم الطالب رباعيًا (4 مقاطع على الأقل) وبدون أرقام.');
+        return;
+      }
+      const iqCheck = validateIqClient(disabilityType, iqScore);
+      if (!iqCheck.ok) {
+        if (!iqCheck.silent) showAlert('error', iqCheck.msg);
+        return;
+      }
+      if (parentPhone && !/^01[0125]\d{8}$/.test(parentPhone)) {
+        showAlert('error', 'رقم تليفون ولي الأمر يجب أن يكون 11 رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+        return;
+      }
+
+      const btn = document.getElementById('confirmEditBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري التعديل...';
+
+      try {
+        const res = await callApi('updateStudent', {
+          id: FOUND_STUDENT_TO_DELETE.id,
+          nationalId: FOUND_STUDENT_TO_DELETE.nationalId,
+          studentName: studentName,
+          grade: document.getElementById('editGrade').value,
+          disabilityType: disabilityType,
+          iqScore: iqScore,
+          parentPhone: parentPhone,
+          notes: document.getElementById('editNotes').value.trim()
+        });
+        showAlert(res.ok ? 'success' : 'error', res.message);
+        if (res.ok) {
+          document.getElementById('deletePreviewBox').classList.add('hidden');
+          document.getElementById('deleteNidInput').value = '';
+          FOUND_STUDENT_TO_DELETE = null;
+          if (document.getElementById('searchSchoolName').value.trim()) loadSchoolStudents();
+        }
+      } catch (err) {
+        showAlert('error', 'تعذر التعديل: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'حفظ التعديلات';
+      }
+    }
+
+    async function confirmDeleteFoundStudent() {
+      if (!FOUND_STUDENT_TO_DELETE) return;
+      if (!confirm('هل أنت متأكد من حذف الطالب "' + FOUND_STUDENT_TO_DELETE.name + '"؟')) return;
+
+      const btn = document.getElementById('confirmDeleteBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الحذف...';
+
+      try {
+        const target = FOUND_STUDENT_TO_DELETE;
+        const res = await callApi('deleteStudent', {
+          id: target.id,
+          nationalId: target.nationalId,
+          reason: document.getElementById('deleteReasonInput').value.trim()
+        });
+        showAlert(res.ok ? 'success' : 'error', res.message);
+        if (res.ok) {
+          document.getElementById('deletePreviewBox').classList.add('hidden');
+          document.getElementById('deleteReasonInput').value = '';
+          FOUND_STUDENT_TO_RESTORE = { id: target.id, nationalId: target.nationalId, name: target.name };
+          FOUND_STUDENT_TO_DELETE = null;
+          document.getElementById('restoreStudentDetails').textContent =
+            'تم حذف "' + target.name + '" للتو — يمكنك التراجع عن الحذف الآن إذا حدث بالخطأ.';
+          document.getElementById('restorePreviewBox').classList.remove('hidden');
+          if (document.getElementById('searchSchoolName').value.trim()) loadSchoolStudents();
+        }
+      } catch (err) {
+        showAlert('error', 'تعذر الحذف: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تأكيد حذف الطالب';
+      }
+    }
+
+    async function restoreStudentAction() {
+      if (!FOUND_STUDENT_TO_RESTORE) return;
+
+      const btn = document.getElementById('confirmRestoreBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الاستعادة...';
+
+      try {
+        const res = await callApi('restoreStudent', {
+          id: FOUND_STUDENT_TO_RESTORE.id,
+          nationalId: FOUND_STUDENT_TO_RESTORE.nationalId
+        });
+        showAlert(res.ok ? 'success' : 'error', res.message);
+        if (res.ok) {
+          document.getElementById('restorePreviewBox').classList.add('hidden');
+          document.getElementById('deleteNidInput').value = '';
+          FOUND_STUDENT_TO_RESTORE = null;
+          if (document.getElementById('searchSchoolName').value.trim()) loadSchoolStudents();
+        }
+      } catch (err) {
+        showAlert('error', 'تعذر الاستعادة: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'التراجع عن الحذف واستعادة الطالب';
       }
     }
 
