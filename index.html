@@ -27,18 +27,42 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .container { max-width: 920px; margin: 0 auto; }
+    .container { max-width: 940px; margin: 0 auto; }
+
     .header {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      background:
+        linear-gradient(90deg, rgba(15, 23, 42, 0.25), rgba(30, 58, 138, 0.65)),
+        url('banner.jpg') center/cover no-repeat,
+        linear-gradient(135deg, #1e3a8a, #2563eb);
       color: #fff;
       padding: 20px 24px;
-      border-radius: 14px;
+      border-radius: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.2);
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
-    .header .org { font-size: 0.96rem; font-weight: 700; margin-bottom: 6px; opacity: 0.96; }
-    .header h1 { margin: 0 0 4px; font-size: 1.35rem; }
-    .header p { margin: 0; font-size: 0.88rem; opacity: 0.9; }
+    .header-logo {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 3px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .header-text { flex: 1; }
+    .header .org { font-size: 0.96rem; font-weight: 700; margin-bottom: 4px; opacity: 0.96; }
+    .header h1 { margin: 0 0 4px; font-size: 1.4rem; text-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+    .header p { margin: 0; font-size: 0.88rem; opacity: 0.92; }
+
+    @media (max-width: 600px) {
+      .header { flex-direction: column; text-align: center; padding: 18px 16px; }
+      .header-logo { width: 74px; height: 74px; }
+    }
+
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .tab-btn {
       flex: 1;
@@ -126,24 +150,46 @@
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-secondary {
-      padding: 9px 16px;
+      padding: 8px 14px;
       background: #0f766e;
       color: #fff;
       border: none;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
     }
     .btn-outline {
-      padding: 9px 14px;
+      padding: 8px 13px;
       background: #fff7ed;
       color: #9a3412;
       border: 1px solid #fdba74;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-quick-ok {
+      padding: 8px 13px;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-quick-late {
+      padding: 8px 13px;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
       font-family: inherit;
     }
@@ -156,6 +202,27 @@
       text-decoration: underline;
       font-family: inherit;
     }
+    .suggest-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+    }
+    .suggest-item {
+      display: inline-block;
+      margin: 4px 4px 0 0;
+      padding: 5px 10px;
+      background: #fff;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .suggest-item:hover { background: #fef3c7; }
     .alert {
       padding: 12px 14px;
       border-radius: 10px;
@@ -178,7 +245,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     @media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
     .stat-box {
@@ -200,12 +267,18 @@
     .badge-sent { background: #dcfce7; color: #166534; }
     .badge-none { background: #dbeafe; color: #1e40af; }
     .badge-pending { background: #fee2e2; color: #991b1b; }
+    .footer-credit {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+      margin: 12px 0 6px;
+    }
     .print-only { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
-      .tabs, .search-row, .no-print, #formTab, #alertBox { display: none !important; }
+      .tabs, .search-row, .no-print, #formTab, #alertBox, .footer-credit { display: none !important; }
       .card { box-shadow: none; border: none; padding: 0; }
-      .print-only { display: block; margin-bottom: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+      .print-only { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; }
       table { font-size: 11px; }
       th, td { border: 1px solid #333; padding: 6px; }
     }
@@ -214,9 +287,12 @@
 <body>
   <div class="container">
     <div class="header no-print">
-      <div class="org">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
-      <h1>نظام جمع بيانات طلاب الدمج</h1>
-      <p>اختر المدرسة وسجّل بيانات طلاب الدمج ليتم حفظهم مباشرة في قاعدة البيانات</p>
+      <img src="logo.jpg" alt="شعار إدارة نجع حمادي التعليمية - قسم الدمج" class="header-logo" onerror="this.style.display='none'" />
+      <div class="header-text">
+        <div class="org">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
+        <h1>نظام جمع بيانات طلاب الدمج</h1>
+        <p>اختر المدرسة وسجّل بيانات طلاب الدمج ليتم حفظهم مباشرة في قاعدة البيانات</p>
+      </div>
     </div>
 
     <div class="tabs no-print">
@@ -267,7 +343,8 @@
 
             <div class="full hidden" id="manualSchoolWrap">
               <label>اكتب اسم المدرسة يدويًا <span class="req">*</span></label>
-              <input type="text" id="manualSchoolName" placeholder="اكتب اسم المدرسة كاملًا" oninput="syncSearchSchoolName()" />
+              <input type="text" id="manualSchoolName" placeholder="اكتب اسم المدرسة كاملًا" oninput="handleManualSchoolInput()" />
+              <div id="manualSuggestionsBox" class="suggest-box hidden"></div>
             </div>
 
             <div class="full" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px dashed #e2e8f0;">
@@ -285,7 +362,7 @@
             <div class="full">
               <label>اسم الطالب رباعي <span class="req">*</span></label>
               <input type="text" id="studentName" required placeholder="اكتب الاسم رباعيًا كاملًا كما في شهادة الميلاد (بدون أرقام)" />
-              <div class="hint">ملاحظة: الأسماء المركبة مثل (عبد الرحمن / نجم الدين / حسب الله) تُحسب بشكل طبيعي</div>
+              <div class="hint">الأسماء المركبة مثل (عبد الرحمن / نجم الدين / حسب الله) تُحسب بشكل طبيعي</div>
             </div>
 
             <div>
@@ -305,8 +382,9 @@
                 <option value="شلل دماغي">شلل دماغي</option>
                 <option value="إعاقة حركية">إعاقة حركية</option>
                 <option value="ضعف بصر">ضعف بصر</option>
-                <option value="كف بصر">كف بصر</option>
+                <option value="كف بصر">كفيف (كف بصر)</option>
                 <option value="ضعف سمع">ضعف سمع</option>
+                <option value="زرع قوقعة">زرع قوقعة</option>
                 <option value="صعوبات تعلم / بطء تعلم">صعوبات تعلم / بطء تعلم</option>
                 <option value="أخرى">أخرى (تُذكر في الملاحظات)</option>
               </select>
@@ -314,13 +392,13 @@
 
             <div>
               <label>درجة الذكاء / المقياس</label>
-              <input type="text" id="iqScore" inputmode="decimal" placeholder="مثال: 68 أو 33 (لكارز)" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" />
+              <input type="text" id="iqScore" inputmode="decimal" placeholder="مثال: 68 أو 33 (كارز) أو 95" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" />
               <div class="hint" id="iqHint">اختر نوع الإعاقة لعرض النطاق المعتاد</div>
             </div>
 
             <div>
               <label>تليفون ولي الأمر</label>
-              <input type="tel" id="parentPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" />
+              <input type="tel" id="parentPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx (يفضل إضافته عند توفره)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" />
             </div>
 
             <div>
@@ -356,8 +434,11 @@
     <div id="listTab" class="hidden">
       <div class="card">
         <div class="print-only">
-          <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
-          <div id="printSchoolTitle" style="font-size:13px; margin-top:4px;"></div>
+          <img src="logo.jpg" alt="" style="width:52px; height:52px; border-radius:50%;" onerror="this.style.display='none'" />
+          <div>
+            <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
+            <div id="printSchoolTitle" style="font-size:13px; margin-top:4px;"></div>
+          </div>
         </div>
 
         <div class="section-title no-print">
@@ -400,7 +481,6 @@
         </div>
       </div>
 
-      <!-- صندوق التعديل / الحذف / التراجع عن الحذف -->
       <div class="card no-print">
         <div class="section-title">
           <span>تعديل أو حذف طالب أو التراجع عن الحذف (بالرقم القومي)</span>
@@ -413,7 +493,6 @@
           <button type="button" class="btn-primary" onclick="lookupStudentByNid()">عرض اسم الطالب</button>
         </div>
 
-        <!-- صندوق بيانات الطالب (تعديل أو حذف) -->
         <div id="deletePreviewBox" class="hidden" style="margin-top:14px; padding:14px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:10px;">
           <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">بيانات الطالب المسجل:</div>
           <div id="deleteStudentDetails" style="font-size:0.92rem; margin-bottom:12px;"></div>
@@ -423,7 +502,6 @@
             <button type="button" onclick="toggleDeletePanel()" style="padding:8px 16px; background:#dc2626; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">حذف الطالب</button>
           </div>
 
-          <!-- لوحة التعديل -->
           <div id="editPanel" class="hidden" style="padding:12px; background:#fff; border:1px solid #bfdbfe; border-radius:8px; margin-top:8px;">
             <div class="grid">
               <div class="full">
@@ -443,8 +521,9 @@
                   <option value="شلل دماغي">شلل دماغي</option>
                   <option value="إعاقة حركية">إعاقة حركية</option>
                   <option value="ضعف بصر">ضعف بصر</option>
-                  <option value="كف بصر">كف بصر</option>
+                  <option value="كف بصر">كفيف (كف بصر)</option>
                   <option value="ضعف سمع">ضعف سمع</option>
+                  <option value="زرع قوقعة">زرع قوقعة</option>
                   <option value="صعوبات تعلم / بطء تعلم">صعوبات تعلم / بطء تعلم</option>
                   <option value="أخرى">أخرى (تُذكر في الملاحظات)</option>
                 </select>
@@ -467,7 +546,6 @@
             </div>
           </div>
 
-          <!-- لوحة تأكيد الحذف -->
           <div id="deletePanel" class="hidden" style="padding:12px; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; margin-top:8px;">
             <div style="margin-bottom:10px;">
               <label>سبب الحذف</label>
@@ -477,7 +555,6 @@
           </div>
         </div>
 
-        <!-- صندوق التراجع عن الحذف والاستعادة -->
         <div id="restorePreviewBox" class="hidden" style="margin-top:14px; padding:14px; border:1px solid #93c5fd; background:#eff6ff; border-radius:10px;">
           <div style="font-weight:700; color:#1e40af; margin-bottom:8px;">طالب محذوف مسبقًا (يمكن استعادته):</div>
           <div id="restoreStudentDetails" style="font-size:0.92rem; margin-bottom:10px;"></div>
@@ -501,33 +578,48 @@
 
       <div class="card hidden" id="adminReportCard">
         <div class="print-only">
-          <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
-          <div id="printAdminTitle" style="font-size:13px; margin-top:4px;">تقرير متابعة المدارس</div>
+          <img src="logo.jpg" alt="" style="width:52px; height:52px; border-radius:50%;" onerror="this.style.display='none'" />
+          <div>
+            <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
+            <div id="printAdminTitle" style="font-size:13px; margin-top:4px;">تقرير متابعة المدارس</div>
+          </div>
         </div>
 
         <div class="section-title no-print">
           <span>متابعة إرسال المدارس</span>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-outline" onclick="loadAdminReport()">تحديث</button>
             <button type="button" class="btn-secondary" onclick="printSection('admin')">طباعة الكشف المفلتر</button>
           </div>
         </div>
 
         <div class="stats-grid no-print">
-          <div class="stat-box"><div class="num" id="stTotal">0</div><div class="lbl">إجمالي المدارس</div></div>
+          <div class="stat-box"><div class="num" id="stTotal">333</div><div class="lbl">مدارس الإدارة (الرسمي)</div></div>
           <div class="stat-box"><div class="num" style="color:#166534;" id="stSent">0</div><div class="lbl">بعتت طلاب</div></div>
           <div class="stat-box"><div class="num" style="color:#1e40af;" id="stNone">0</div><div class="lbl">لا يوجد دمج</div></div>
-          <div class="stat-box"><div class="num" style="color:#991b1b;" id="stPending">0</div><div class="lbl">لم ترسل بعد</div></div>
+          <div class="stat-box"><div class="num" style="color:#991b1b;" id="stPending">0</div><div class="lbl">لم ترسل بعد (من 333)</div></div>
+        </div>
+
+        <div id="manualCountNotice" class="hidden no-print" style="margin-bottom:12px; padding:8px 12px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; font-size:0.84rem; color:#92400e;"></div>
+
+        <!-- أزرار التقارير السريعة والواتساب -->
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed #cbd5e1;">
+          <button type="button" class="btn-quick-ok" onclick="applyQuickFilter('SUBMITTED_ALL')">تقرير سريع: اللي بعت</button>
+          <button type="button" class="btn-quick-late" onclick="applyQuickFilter('لم ترسل بعد')">تقرير سريع: اللي ما جابش</button>
+          <button type="button" class="btn-quick-late" onclick="copyWhatsAppList('PENDING')">نسخ المتأخرين للواتساب</button>
+          <button type="button" class="btn-quick-ok" onclick="copyWhatsAppList('SUBMITTED')">نسخ اللي بعتوا للواتساب</button>
         </div>
 
         <div class="search-row no-print" style="margin-bottom:10px;">
           <div>
             <label>فلترة حسب الحالة</label>
             <select id="filterStatus" onchange="renderAdminTable()">
-              <option value="ALL">الكل</option>
+              <option value="ALL">الكل (مدارس الإدارة)</option>
               <option value="لم ترسل بعد">المدارس التي لم ترسل بعد</option>
-              <option value="تم الإرسال">المدارس التي أرسلت طلاب</option>
+              <option value="SUBMITTED_ALL">كل المدارس التي أرسلت (طلاب + لا يوجد)</option>
+              <option value="تم الإرسال">المدارس التي أرسلت طلاب فقط</option>
               <option value="لا يوجد طلاب دمج">أقرت بعدم وجود طلاب دمج</option>
+              <option value="MANUAL">مدارس مضافة يدويًا (خارج الـ 333)</option>
             </select>
           </div>
           <div>
@@ -567,6 +659,10 @@
           </table>
         </div>
       </div>
+    </div>
+
+    <div class="footer-credit">
+      إعداد وتنسيق: أ. أحمد السيد رضوان — مسؤول الدمج التربوي بإدارة نجع حمادي التعليمية
     </div>
   </div>
 
@@ -772,7 +868,11 @@
         hint: 'النطاق المعتاد: 30 – 36.5 (كارز) أو 80 – 110 (جيليام)',
         check: n => (n >= 30 && n <= 36.5) || (n >= 80 && n <= 110),
         label: '30 – 36.5 (كارز) أو 80 – 110 (جيليام)'
-      }
+      },
+      'ضعف بصر': { hint: 'المعتاد: 84 فأكثر (تُقبل من 80 وطالع)', check: n => n >= 80, label: '80 فأكثر (المعتاد 84+)' },
+      'كف بصر': { hint: 'المعتاد: 84 فأكثر (تُقبل من 80 وطالع)', check: n => n >= 80, label: '80 فأكثر (المعتاد 84+)' },
+      'ضعف سمع': { hint: 'المعتاد: 84 فأكثر (تُقبل من 80 وطالع)', check: n => n >= 80, label: '80 فأكثر (المعتاد 84+)' },
+      'زرع قوقعة': { hint: 'المعتاد: 84 فأكثر (تُقبل من 80 وطالع)', check: n => n >= 80, label: '80 فأكثر (المعتاد 84+)' }
     };
 
     let ADMIN_SCHOOLS_CACHE = [];
@@ -808,13 +908,13 @@
         return { ok: false, msg: 'درجة الذكاء يجب أن تكون رقمًا صحيحًا أو عشريًا فقط.' };
       }
       const n = Number(val);
-      if (n < 20 || n > 160) {
-        return { ok: false, msg: 'درجة الذكاء يجب أن تكون بين 20 و 160.' };
+      if (n <= 0 || n > 200) {
+        return { ok: false, msg: 'برجاء كتابة درجة ذكاء صحيحة.' };
       }
       const rule = IQ_RULES[disabilityType];
       if (rule && !rule.check(n)) {
         const proceed = confirm(
-          'تنبيه للدقة: الدرجة (' + val + ') خارج النطاق المعتاد لحالة "' + disabilityType + '" (' + rule.label + ').\n\nهل أنت متأكد أن الدرجة مكتوبة هكذا في التقرير الطبي؟'
+          'تنبيه لطيف للدقة:\nالدرجة (' + val + ') خارج النطاق المعتاد لحالة "' + disabilityType + '" (' + rule.label + ').\n\nلو متأكد إن الدرجة مكتوبة كده في التقرير الطبي وتريد المتابعة، اضغط "موافق" (سيتم تسجيل ملاحظة للمراجعة في قسم الدمج).'
         );
         if (!proceed) return { ok: false, silent: true };
       }
@@ -921,9 +1021,11 @@
       if (val === '__OTHER__') {
         manualWrap.classList.remove('hidden');
         document.getElementById('manualSchoolName').required = true;
+        handleManualSchoolInput();
       } else {
         manualWrap.classList.add('hidden');
         document.getElementById('manualSchoolName').required = false;
+        document.getElementById('manualSuggestionsBox').classList.add('hidden');
         const chosenOpt = select.options[select.selectedIndex];
         if (chosenOpt && chosenOpt.dataset.type && !document.getElementById('schoolType').value) {
           document.getElementById('schoolType').value = chosenOpt.dataset.type;
@@ -931,6 +1033,67 @@
         }
       }
       syncSearchSchoolName();
+    }
+
+    function handleManualSchoolInput() {
+      syncSearchSchoolName();
+      const raw = document.getElementById('manualSchoolName').value;
+      const box = document.getElementById('manualSuggestionsBox');
+      const q = normAr(raw);
+
+      if (q.length < 2) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const stopWords = new Set(['مدرسه', 'الابتدائيه', 'الابتدائي', 'الاعداديه', 'الاعدادي', 'الثانويه', 'الثانوي', 'المشتركه', 'الجديده', 'الحديثه', 'بنين', 'بنات', 'رياض', 'اطفال', 'للتعليم', 'الاساسي', 'تعليم', 'اساسي']);
+      const words = q.split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
+      const searchTokens = words.length ? words : q.split(' ').filter(w => w.length >= 2);
+
+      const scored = [];
+      SCHOOLS_RAW.forEach(s => {
+        const sNorm = normAr(s[1]);
+        let score = 0;
+        if (sNorm.includes(q)) score += 10;
+        searchTokens.forEach(tok => {
+          if (sNorm.includes(tok)) score += 2;
+        });
+        if (score > 0) scored.push({ item: s, score: score });
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      const top = scored.slice(0, 5);
+
+      if (!top.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = '<div style="font-size:0.83rem; font-weight:700; color:#92400e; margin-bottom:4px;">هل تقصد إحدى هذه المدارس الموجودة بالقائمة؟ اضغط للاختيار المباشر:</div>';
+      top.forEach(entry => {
+        const s = entry.item;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'suggest-item';
+        btn.textContent = s[1] + ' (' + s[2] + ')';
+        btn.onclick = () => pickSuggestedSchool(s[1], s[2]);
+        box.appendChild(btn);
+      });
+      box.classList.remove('hidden');
+    }
+
+    function pickSuggestedSchool(name, type) {
+      document.getElementById('schoolType').value = type;
+      document.getElementById('schoolSearchInput').value = '';
+      renderSchoolOptions();
+      updateGradeOptions();
+      document.getElementById('schoolSelect').value = name;
+      document.getElementById('manualSchoolName').value = '';
+      document.getElementById('manualSchoolName').required = false;
+      document.getElementById('manualSchoolWrap').classList.add('hidden');
+      document.getElementById('manualSuggestionsBox').classList.add('hidden');
+      saveSchoolLocally();
+      showAlert('success', 'تم اختيار "' + name + '" من القائمة الرسمية بنجاح.');
     }
 
     function updateGradeOptions() {
@@ -984,6 +1147,7 @@
       document.getElementById('schoolSearchInput').value = '';
       document.getElementById('manualSchoolName').value = '';
       document.getElementById('manualSchoolWrap').classList.add('hidden');
+      document.getElementById('manualSuggestionsBox').classList.add('hidden');
       document.getElementById('searchSchoolName').value = '';
       renderSchoolOptions();
       updateGradeOptions();
@@ -1117,6 +1281,13 @@
       if (parentPhone && !/^01[0125]\d{8}$/.test(parentPhone)) {
         showAlert('error', 'رقم تليفون ولي الأمر يجب أن يكون 11 رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
         return;
+      }
+      if (!parentPhone) {
+        const okWithoutPhone = confirm('لم يتم إدخال تليفون ولي الأمر — يُفضّل إضافته للتواصل عند الحاجة.\n\nهل تريد الحفظ بدونه على أي حال؟');
+        if (!okWithoutPhone) {
+          document.getElementById('parentPhone').focus();
+          return;
+        }
       }
 
       saveSchoolLocally();
@@ -1393,20 +1564,78 @@
         document.getElementById('adminLoginCard').classList.add('hidden');
         document.getElementById('adminReportCard').classList.remove('hidden');
 
-        let sent = 0, none = 0, pending = 0;
+        let officialTotal = 0, sent = 0, none = 0, pending = 0, manualCount = 0;
         ADMIN_SCHOOLS_CACHE.forEach(s => {
+          if (s.isManual || s.code === 'يدوي') {
+            manualCount++;
+            return;
+          }
+          officialTotal++;
           if (s.status === 'تم الإرسال') sent++;
           else if (s.status === 'لا يوجد طلاب دمج') none++;
           else pending++;
         });
-        document.getElementById('stTotal').textContent = ADMIN_SCHOOLS_CACHE.length;
+        document.getElementById('stTotal').textContent = officialTotal;
         document.getElementById('stSent').textContent = sent;
         document.getElementById('stNone').textContent = none;
         document.getElementById('stPending').textContent = pending;
 
+        const manualBox = document.getElementById('manualCountNotice');
+        if (manualCount > 0) {
+          manualBox.textContent = 'ملاحظة: توجد (' + manualCount + ') مدرسة مسجلة يدويًا خارج القائمة الرسمية للـ 333 مدرسة — يمكنك مراجعتها من فلتر "مدارس مضافة يدويًا".';
+          manualBox.classList.remove('hidden');
+        } else {
+          manualBox.classList.add('hidden');
+        }
+
         renderAdminTable();
       } catch (err) {
         showAlert('error', 'تعذر تحميل التقرير: ' + err.message);
+      }
+    }
+
+    function applyQuickFilter(statusValue) {
+      document.getElementById('filterStatus').value = statusValue;
+      document.getElementById('filterAdminText').value = '';
+      renderAdminTable();
+    }
+
+    async function copyWhatsAppList(mode) {
+      const tp = document.getElementById('filterType').value;
+      const official = ADMIN_SCHOOLS_CACHE.filter(s => !(s.isManual || s.code === 'يدوي') && (tp === 'ALL' || s.type === tp));
+      let list = [];
+      let header = '';
+
+      if (mode === 'PENDING') {
+        list = official.filter(s => s.status === 'لم ترسل بعد');
+        header = '*إدارة نجع حمادي التعليمية - قسم الدمج التربوي*\n' +
+          'السادة مديري المدارس التالية، لم يتم تسجيل بيانات طلاب الدمج أو الإقرار حتى الآن' +
+          (tp !== 'ALL' ? (' (' + tp + ')') : '') +
+          ' (العدد: ' + list.length + ' مدرسة) — برجاء سرعة الإنجاز:\n\n';
+      } else {
+        list = official.filter(s => s.status === 'تم الإرسال' || s.status === 'لا يوجد طلاب دمج');
+        header = '*إدارة نجع حمادي التعليمية - قسم الدمج التربوي*\n' +
+          'كشف المدارس التي أرسلت بيانات الدمج' +
+          (tp !== 'ALL' ? (' (' + tp + ')') : '') +
+          ' (العدد: ' + list.length + ' مدرسة):\n\n';
+      }
+
+      if (!list.length) {
+        showAlert('error', 'لا توجد مدارس في هذه القائمة للنسخ.');
+        return;
+      }
+
+      const lines = list.map((s, i) => {
+        if (mode === 'PENDING') return (i + 1) + '. ' + s.name + ' (' + s.type + ')';
+        return (i + 1) + '. ' + s.name + ' — ' + (s.status === 'لا يوجد طلاب دمج' ? 'لا يوجد دمج' : (s.count + ' طالب'));
+      });
+
+      const fullText = header + lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(fullText);
+        showAlert('success', 'تم نسخ قائمة (' + list.length + ' مدرسة) بنجاح — جاهزة للصق مباشرة في الواتساب.');
+      } catch (e) {
+        prompt('انسخ النص التالي للواتساب:', fullText);
       }
     }
 
@@ -1417,7 +1646,16 @@
       const tbody = document.getElementById('adminBody');
 
       const filtered = ADMIN_SCHOOLS_CACHE.filter(s => {
-        if (st !== 'ALL' && s.status !== st) return false;
+        const isMan = s.isManual || s.code === 'يدوي';
+        if (st === 'ALL') {
+          if (isMan) return false;
+        } else if (st === 'MANUAL') {
+          if (!isMan) return false;
+        } else if (st === 'SUBMITTED_ALL') {
+          if (isMan || (s.status !== 'تم الإرسال' && s.status !== 'لا يوجد طلاب دمج')) return false;
+        } else {
+          if (isMan || s.status !== st) return false;
+        }
         if (tp !== 'ALL' && s.type !== tp) return false;
         if (q && !normAr(s.name).includes(q) && !s.code.includes(q)) return false;
         return true;
