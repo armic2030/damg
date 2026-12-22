@@ -27,7 +27,7 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
 
     .header {
       background:
@@ -82,6 +82,30 @@
       color: #fff;
       border-color: var(--primary);
     }
+
+    .admin-subtabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .subtab-btn {
+      padding: 8px 13px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .subtab-btn.active {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+
     .card {
       background: var(--card);
       border-radius: 14px;
@@ -233,6 +257,17 @@
     }
     .alert.success { display: block; background: var(--success-bg); color: var(--success-text); }
     .alert.error { display: block; background: var(--error-bg); color: var(--error-text); }
+    .closed-banner {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-align: center;
+    }
     .hidden { display: none; }
     .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -269,6 +304,18 @@
     .badge-none { background: #dbeafe; color: #1e40af; }
     .badge-pending { background: #fee2e2; color: #991b1b; }
     .badge-excluded { background: #e2e8f0; color: #475569; }
+    .reg-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
     .footer-credit {
       text-align: center;
       font-size: 0.78rem;
@@ -278,11 +325,12 @@
     .print-only { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
-      .tabs, .search-row, .no-print, #formTab, #alertBox, .footer-credit { display: none !important; }
+      .tabs, .search-row, .no-print, #formTab, #alertBox, .footer-credit, .admin-subtabs, .reg-bar, .closed-banner { display: none !important; }
+      .hidden { display: none !important; }
       .card { box-shadow: none; border: none; padding: 0; }
       .print-only { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid #000; padding-bottom: 8px; }
       table { font-size: 11px; }
-      th, td { border: 1px solid #333; padding: 6px; }
+      th, td { border: 1px solid #333; padding: 5px; }
     }
   </style>
 </head>
@@ -301,6 +349,10 @@
       <button type="button" class="tab-btn active" onclick="switchTab('formTab', this)">تسجيل طالب جديد</button>
       <button type="button" class="tab-btn" onclick="switchTab('listTab', this)">كشف طلاب المدرسة</button>
       <button type="button" class="tab-btn" onclick="switchTab('adminTab', this)">متابعة المدارس (للإدارة)</button>
+    </div>
+
+    <div id="regClosedBanner" class="closed-banner hidden no-print">
+      تنبيه: تم إغلاق باب التسجيل والتعديل حاليًا للمراجعة من قِبل قسم الدمج التربوي بإدارة نجع حمادي التعليمية.
     </div>
 
     <div id="alertBox" class="alert no-print"></div>
@@ -483,7 +535,7 @@
       </div>
 
       <!-- صندوق التعديل / النقل / تغيير الحالة / الحذف -->
-      <div class="card no-print">
+      <div class="card no-print" id="manageStudentCard">
         <div class="section-title">
           <span>تعديل أو نقل أو تغيير حالة طالب أو التراجع عن الحذف (بالرقم القومي)</span>
         </div>
@@ -633,109 +685,80 @@
         </div>
       </div>
 
-      <div class="card hidden" id="adminReportCard">
-        <div class="print-only">
-          <img src="logo.jpg" alt="" style="width:52px; height:52px; border-radius:50%;" onerror="this.style.display='none'" />
-          <div>
-            <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
-            <div id="printAdminTitle" style="font-size:13px; margin-top:4px;">تقرير متابعة المدارس</div>
+      <div id="adminWorkspace" class="hidden">
+        <!-- شريط التحكم في حالة التسجيل -->
+        <div class="reg-bar no-print">
+          <div style="font-weight:700; font-size:0.92rem;">
+            حالة باب التسجيل للمدارس:
+            <span id="regStatusBadge" class="badge badge-sent">مفتوح الآن</span>
           </div>
+          <button type="button" id="toggleRegBtn" onclick="toggleRegStatusAction()" class="btn-quick-late">إغلاق باب التسجيل للمراجعة</button>
         </div>
 
-        <div class="section-title no-print">
-          <span>متابعة إرسال المدارس</span>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-outline" onclick="loadAdminReport()">تحديث</button>
-            <button type="button" class="btn-secondary" onclick="printSection('admin')">طباعة الكشف المفلتر</button>
-          </div>
+        <!-- التبويبات الفرعية للإدارة -->
+        <div class="admin-subtabs no-print">
+          <button type="button" class="subtab-btn active" onclick="switchAdminSubTab('subTabCompliance', this)">متابعة المدارس</button>
+          <button type="button" class="subtab-btn" onclick="switchAdminSubTab('subTabExam', this)">كشف المطبعة والامتحانات (نقل)</button>
+          <button type="button" class="subtab-btn" onclick="switchAdminSubTab('subTabAlerts', this)">تنبيهات الذكاء للمراجعة</button>
+          <button type="button" class="subtab-btn" onclick="switchAdminSubTab('subTabSearch', this)">بحث باسم الطالب</button>
+          <button type="button" class="subtab-btn" onclick="switchAdminSubTab('subTabStatusLog', this)">التحويلات والحالات</button>
         </div>
 
-        <div class="stats-grid no-print">
-          <div class="stat-box"><div class="num" id="stAdminAll">333</div><div class="lbl">مدارس الإدارة كلها</div></div>
-          <div class="stat-box"><div class="num" id="stTotal" style="color:var(--primary);">326</div><div class="lbl">مدارس الدمج المطلوبة</div></div>
-          <div class="stat-box"><div class="num" style="color:#166534;" id="stSent">0</div><div class="lbl">بعتت طلاب</div></div>
-          <div class="stat-box"><div class="num" style="color:#1e40af;" id="stNone">0</div><div class="lbl">لا يوجد دمج</div></div>
-          <div class="stat-box"><div class="num" style="color:#991b1b;" id="stPending">0</div><div class="lbl">لم ترسل بعد</div></div>
-          <div class="stat-box"><div class="num" style="color:#64748b;" id="stExcluded">7</div><div class="lbl">مستبعدة من الدمج</div></div>
-        </div>
-
-        <div id="stageSummaryWrap" class="no-print" style="margin-bottom:14px;"></div>
-        <div id="selectedStageBanner" class="hidden no-print" style="margin-bottom:10px; padding:10px 14px; background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; font-weight:700; color:#1e3a8a; font-size:0.9rem;"></div>
-
-        <div id="manualCountNotice" class="hidden no-print" style="margin-bottom:12px; padding:8px 12px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; font-size:0.84rem; color:#92400e;"></div>
-
-        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed #cbd5e1;">
-          <button type="button" class="btn-quick-ok" onclick="applyQuickFilter('SUBMITTED_ALL')">تقرير سريع: اللي بعت</button>
-          <button type="button" class="btn-quick-late" onclick="applyQuickFilter('لم ترسل بعد')">تقرير سريع: اللي ما جابش</button>
-          <button type="button" class="btn-quick-late" onclick="copyWhatsAppList('PENDING')">نسخ المتأخرين للواتساب</button>
-          <button type="button" class="btn-quick-ok" onclick="copyWhatsAppList('SUBMITTED')">نسخ اللي بعتوا للواتساب</button>
-        </div>
-
-        <div class="search-row no-print" style="margin-bottom:10px;">
-          <div>
-            <label>فلترة حسب الحالة</label>
-            <select id="filterStatus" onchange="renderAdminTable()">
-              <option value="ALL">الكل (مدارس الدمج)</option>
-              <option value="لم ترسل بعد">المدارس التي لم ترسل بعد</option>
-              <option value="SUBMITTED_ALL">كل المدارس التي أرسلت (طلاب + لا يوجد)</option>
-              <option value="تم الإرسال">المدارس التي أرسلت طلاب فقط</option>
-              <option value="لا يوجد طلاب دمج">أقرت بعدم وجود طلاب دمج</option>
-              <option value="EXCLUDED">مدارس مستبعدة من الدمج (التربية الخاصة وغيرها)</option>
-              <option value="MANUAL">مدارس مضافة يدويًا</option>
-            </select>
-          </div>
-          <div>
-            <label>فلترة حسب المرحلة / النوع</label>
-            <select id="filterType" onchange="renderAdminTable()">
-              <option value="ALL">جميع المراحل</option>
-              <option value="رياض الأطفال">رياض الأطفال</option>
-              <option value="التعليم الابتدائي">التعليم الابتدائي</option>
-              <option value="التعليم الإعدادي">التعليم الإعدادي</option>
-              <option value="الثانوي">الثانوي</option>
-              <option value="المهني">المهني</option>
-              <option value="الفني">الفني</option>
-              <option value="التربية الخاصة">التربية الخاصة</option>
-              <option value="التعليم المجتمعي والفصل الواحد">التعليم المجتمعي والفصل الواحد</option>
-            </select>
-          </div>
-          <div>
-            <label>بحث بالاسم أو الكود</label>
-            <input type="text" id="filterAdminText" placeholder="ابحث..." oninput="renderAdminTable()" />
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>م</th>
-                <th>كود المدرسة</th>
-                <th>اسم المدرسة</th>
-                <th>المرحلة</th>
-                <th>الحالة</th>
-                <th>عدد الطلاب</th>
-                <th>آخر تحديث</th>
-                <th class="no-print">إدارة الدمج</th>
-              </tr>
-            </thead>
-            <tbody id="adminBody"></tbody>
-          </table>
-        </div>
-
-        <div class="no-print" style="margin-top:16px; padding:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px;">
-          <div style="font-weight:700; color:var(--primary); margin-bottom:10px;">إضافة مدرسة جديدة لقائمة مدارس الإدارة / الدمج</div>
-          <div class="grid">
+        <!-- 1) متابعة المدارس -->
+        <div class="card" id="subTabCompliance">
+          <div class="print-only">
+            <img src="logo.jpg" alt="" style="width:52px; height:52px; border-radius:50%;" onerror="this.style.display='none'" />
             <div>
-              <label>كود المدرسة <span class="req">*</span></label>
-              <input type="text" id="newSchCode" placeholder="مثال: 27999999" />
+              <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
+              <div id="printAdminTitle" style="font-size:13px; margin-top:4px;">تقرير متابعة المدارس</div>
+            </div>
+          </div>
+
+          <div class="section-title no-print">
+            <span>متابعة إرسال المدارس</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline" onclick="loadAdminReport()">تحديث</button>
+              <button type="button" class="btn-secondary" onclick="printSection('admin')">طباعة الكشف المفلتر</button>
+            </div>
+          </div>
+
+          <div class="stats-grid no-print">
+            <div class="stat-box"><div class="num" id="stAdminAll">333</div><div class="lbl">مدارس الإدارة كلها</div></div>
+            <div class="stat-box"><div class="num" id="stTotal" style="color:var(--primary);">326</div><div class="lbl">مدارس الدمج المطلوبة</div></div>
+            <div class="stat-box"><div class="num" style="color:#166534;" id="stSent">0</div><div class="lbl">بعتت طلاب</div></div>
+            <div class="stat-box"><div class="num" style="color:#1e40af;" id="stNone">0</div><div class="lbl">لا يوجد دمج</div></div>
+            <div class="stat-box"><div class="num" style="color:#991b1b;" id="stPending">0</div><div class="lbl">لم ترسل بعد</div></div>
+            <div class="stat-box"><div class="num" style="color:#64748b;" id="stExcluded">7</div><div class="lbl">مستبعدة من الدمج</div></div>
+          </div>
+
+          <div id="stageSummaryWrap" class="no-print" style="margin-bottom:14px;"></div>
+          <div id="selectedStageBanner" class="hidden no-print" style="margin-bottom:10px; padding:10px 14px; background:#eff6ff; border:1px solid #93c5fd; border-radius:10px; font-weight:700; color:#1e3a8a; font-size:0.9rem;"></div>
+          <div id="manualCountNotice" class="hidden no-print" style="margin-bottom:12px; padding:8px 12px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; font-size:0.84rem; color:#92400e;"></div>
+
+          <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed #cbd5e1;">
+            <button type="button" class="btn-quick-ok" onclick="applyQuickFilter('SUBMITTED_ALL')">تقرير سريع: اللي بعت</button>
+            <button type="button" class="btn-quick-late" onclick="applyQuickFilter('لم ترسل بعد')">تقرير سريع: اللي ما جابش</button>
+            <button type="button" class="btn-quick-late" onclick="copyWhatsAppList('PENDING')">نسخ المتأخرين للواتساب</button>
+            <button type="button" class="btn-quick-ok" onclick="copyWhatsAppList('SUBMITTED')">نسخ اللي بعتوا للواتساب</button>
+          </div>
+
+          <div class="search-row no-print" style="margin-bottom:10px;">
+            <div>
+              <label>فلترة حسب الحالة</label>
+              <select id="filterStatus" onchange="renderAdminTable()">
+                <option value="ALL">الكل (مدارس الدمج)</option>
+                <option value="لم ترسل بعد">المدارس التي لم ترسل بعد</option>
+                <option value="SUBMITTED_ALL">كل المدارس التي أرسلت (طلاب + لا يوجد)</option>
+                <option value="تم الإرسال">المدارس التي أرسلت طلاب فقط</option>
+                <option value="لا يوجد طلاب دمج">أقرت بعدم وجود طلاب دمج</option>
+                <option value="EXCLUDED">مدارس مستبعدة من الدمج (التربية الخاصة وغيرها)</option>
+                <option value="MANUAL">مدارس مضافة يدويًا</option>
+              </select>
             </div>
             <div>
-              <label>اسم المدرسة <span class="req">*</span></label>
-              <input type="text" id="newSchName" placeholder="اسم المدرسة كاملًا" />
-            </div>
-            <div>
-              <label>المرحلة / النوع <span class="req">*</span></label>
-              <select id="newSchType">
+              <label>فلترة حسب المرحلة / النوع</label>
+              <select id="filterType" onchange="renderAdminTable()">
+                <option value="ALL">جميع المراحل</option>
                 <option value="رياض الأطفال">رياض الأطفال</option>
                 <option value="التعليم الابتدائي">التعليم الابتدائي</option>
                 <option value="التعليم الإعدادي">التعليم الإعدادي</option>
@@ -747,60 +770,262 @@
               </select>
             </div>
             <div>
-              <label>التصنيف</label>
-              <select id="newSchScope">
-                <option value="مدارس الدمج">ضمن مدارس الدمج (يُطلب منها الحصر)</option>
-                <option value="مستبعدة من الدمج">مدارس الإدارة فقط (مستبعدة من الدمج)</option>
-              </select>
+              <label>بحث بالاسم أو الكود</label>
+              <input type="text" id="filterAdminText" placeholder="ابحث..." oninput="renderAdminTable()" />
             </div>
           </div>
-          <div style="margin-top:10px;">
-            <button type="button" id="addMasterSchoolBtn" onclick="submitNewMasterSchool()" style="padding:9px 18px; background:#1e3a8a; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">إضافة المدرسة فورًا</button>
-          </div>
-        </div>
-      </div>
 
-      <!-- سجل التحويلات والحالات الخاصة -->
-      <div class="card hidden" id="adminStatusLogCard">
-        <div class="section-title no-print">
-          <span>سجل التحويلات والحالات الخاصة (نقل / رسوب / سحب ملف / وفاة)</span>
-          <button type="button" class="btn-outline" onclick="loadAdminStatusLog()">عرض / تحديث السجل</button>
-        </div>
-        <div class="search-row no-print" style="margin-bottom:10px;">
-          <div>
-            <label>فلترة حسب نوع الحالة</label>
-            <select id="filterStatusLogType" onchange="renderStatusLogTable()">
-              <option value="ALL">جميع الحالات</option>
-              <option value="نقل لمدرسة أخرى داخل الإدارة">نقل لمدرسة أخرى داخل الإدارة</option>
-              <option value="تحويل خارج الإدارة">تحويل خارج الإدارة</option>
-              <option value="تخطى مرات الرسوب">تخطى مرات الرسوب</option>
-              <option value="سحب ملفه">سحب ملفه</option>
-              <option value="توفى">توفى</option>
-            </select>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>م</th>
+                  <th>كود المدرسة</th>
+                  <th>اسم المدرسة</th>
+                  <th>المرحلة</th>
+                  <th>الحالة</th>
+                  <th>عدد الطلاب</th>
+                  <th>آخر تحديث</th>
+                  <th class="no-print">إدارة الدمج</th>
+                </tr>
+              </thead>
+              <tbody id="adminBody"></tbody>
+            </table>
           </div>
-          <div>
-            <label>بحث بالاسم أو الرقم القومي أو المدرسة</label>
-            <input type="text" id="filterStatusLogText" placeholder="ابحث..." oninput="renderStatusLogTable()" />
+
+          <div class="no-print" style="margin-top:16px; padding:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px;">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:10px;">إضافة مدرسة جديدة لقائمة مدارس الإدارة / الدمج</div>
+            <div class="grid">
+              <div>
+                <label>كود المدرسة <span class="req">*</span></label>
+                <input type="text" id="newSchCode" placeholder="مثال: 27999999" />
+              </div>
+              <div>
+                <label>اسم المدرسة <span class="req">*</span></label>
+                <input type="text" id="newSchName" placeholder="اسم المدرسة كاملًا" />
+              </div>
+              <div>
+                <label>المرحلة / النوع <span class="req">*</span></label>
+                <select id="newSchType">
+                  <option value="رياض الأطفال">رياض الأطفال</option>
+                  <option value="التعليم الابتدائي">التعليم الابتدائي</option>
+                  <option value="التعليم الإعدادي">التعليم الإعدادي</option>
+                  <option value="الثانوي">الثانوي</option>
+                  <option value="المهني">المهني</option>
+                  <option value="الفني">الفني</option>
+                  <option value="التربية الخاصة">التربية الخاصة</option>
+                  <option value="التعليم المجتمعي والفصل الواحد">التعليم المجتمعي والفصل الواحد</option>
+                </select>
+              </div>
+              <div>
+                <label>التصنيف</label>
+                <select id="newSchScope">
+                  <option value="مدارس الدمج">ضمن مدارس الدمج (يُطلب منها الحصر)</option>
+                  <option value="مستبعدة من الدمج">مدارس الإدارة فقط (مستبعدة من الدمج)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <button type="button" id="addMasterSchoolBtn" onclick="submitNewMasterSchool()" style="padding:9px 18px; background:#1e3a8a; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-family:inherit;">إضافة المدرسة فورًا</button>
+            </div>
           </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>م</th>
-                <th>التاريخ</th>
-                <th>الحالة</th>
-                <th>اسم الطالب</th>
-                <th>الرقم القومي</th>
-                <th>المدرسة السابقة</th>
-                <th>إلى مدرسة / البيان</th>
-                <th>الصف</th>
-              </tr>
-            </thead>
-            <tbody id="statusLogBody">
-              <tr><td colspan="8" style="text-align:center; color:#64748b;">لا توجد حالات مسجلة حتى الآن</td></tr>
-            </tbody>
-          </table>
+
+        <!-- 2) كشف المطبعة والامتحانات (نقل) -->
+        <div class="card hidden" id="subTabExam">
+          <div class="print-only">
+            <img src="logo.jpg" alt="" style="width:52px; height:52px; border-radius:50%;" onerror="this.style.display='none'" />
+            <div>
+              <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
+              <div id="printExamTitle" style="font-size:13px; margin-top:4px;">كشف توزيع امتحانات النقل للمطبعة</div>
+            </div>
+          </div>
+
+          <div class="section-title no-print">
+            <span>تجهيز كشوف الامتحانات والمطبعة (صفوف النقل: 1–6 ابتدائي، 1–2 إعدادي، 1 ثانوي)</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline" onclick="loadExamPrintReport()">تحديث الأعداد</button>
+              <button type="button" class="btn-secondary" onclick="printSection('exam')">طباعة كشف المطبعة</button>
+            </div>
+          </div>
+
+          <div class="search-row no-print" style="margin-bottom:12px;">
+            <div>
+              <label>تصفية حسب المرحلة</label>
+              <select id="examFilterStage" onchange="renderExamTables()">
+                <option value="ALL">جميع المراحل</option>
+                <option value="التعليم الابتدائي">التعليم الابتدائي</option>
+                <option value="التعليم الإعدادي">التعليم الإعدادي</option>
+                <option value="الثانوي">الثانوي</option>
+                <option value="التعليم المجتمعي والفصل الواحد">التعليم المجتمعي والفصل الواحد</option>
+              </select>
+            </div>
+            <div>
+              <label>تصفية حسب الصف الدراسي</label>
+              <select id="examFilterGrade" onchange="renderExamTables()">
+                <option value="ALL">جميع صفوف النقل</option>
+                <option value="الأول الابتدائي">الأول الابتدائي</option>
+                <option value="الثاني الابتدائي">الثاني الابتدائي</option>
+                <option value="الثالث الابتدائي">الثالث الابتدائي</option>
+                <option value="الرابع الابتدائي">الرابع الابتدائي</option>
+                <option value="الخامس الابتدائي">الخامس الابتدائي</option>
+                <option value="السادس الابتدائي">السادس الابتدائي</option>
+                <option value="الأول الإعدادي">الأول الإعدادي</option>
+                <option value="الثاني الإعدادي">الثاني الإعدادي</option>
+                <option value="الأول الثانوي">الأول الثانوي</option>
+              </select>
+            </div>
+            <div>
+              <label>بحث باسم المدرسة</label>
+              <input type="text" id="examFilterSchool" placeholder="اكتب جزءًا من اسم المدرسة..." oninput="renderExamTables()" />
+            </div>
+          </div>
+
+          <div style="font-weight:700; color:var(--primary); margin-top:8px;">1) تفصيل المدارس والصفوف ونوع الإعاقة:</div>
+          <div class="table-wrap">
+            <table id="examSchoolTable">
+              <thead></thead>
+              <tbody><tr><td style="text-align:center; color:#64748b;">جاري التحميل...</td></tr></tbody>
+            </table>
+          </div>
+
+          <div style="font-weight:700; color:#0f766e; margin-top:20px;">2) إجمالي المطبعة المجمع على مستوى الإدارة (الصف × نوع الإعاقة):</div>
+          <div class="table-wrap">
+            <table id="examSummaryTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3) تنبيهات الذكاء للمراجعة -->
+        <div class="card hidden" id="subTabAlerts">
+          <div class="print-only">
+            <img src="logo.jpg" alt="" style="width:52px; height:52px; border-radius:50%;" onerror="this.style.display='none'" />
+            <div>
+              <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
+              <div style="font-size:13px; margin-top:4px;">كشف الحالات التي تحتاج مراجعة (تنبيهات درجات الذكاء)</div>
+            </div>
+          </div>
+
+          <div class="section-title no-print">
+            <span>تنبيهات الذكاء للمراجعة <span id="alertsCountBadge" style="font-size:0.86rem; color:#991b1b;"></span></span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-outline" onclick="loadIqAlertsReport()">تحديث</button>
+              <button type="button" class="btn-secondary" onclick="printSection('alerts')">طباعة التنبيهات</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>م</th>
+                  <th>اسم المدرسة</th>
+                  <th>اسم الطالب</th>
+                  <th>الصف</th>
+                  <th>نوع الإعاقة</th>
+                  <th>درجة الذكاء</th>
+                  <th>سبب التنبيه</th>
+                  <th>تليفون ولي الأمر</th>
+                  <th>الرقم القومي</th>
+                </tr>
+              </thead>
+              <tbody id="iqAlertsBody">
+                <tr><td colspan="9" style="text-align:center; color:#64748b;">جاري التحميل...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4) بحث باسم الطالب -->
+        <div class="card hidden" id="subTabSearch">
+          <div class="section-title no-print">
+            <span>البحث السريع باسم الطالب أو الرقم القومي (على مستوى الإدارة كلها)</span>
+          </div>
+          <div class="search-row no-print">
+            <div>
+              <label>اكتب اسم الطالب (أو جزء منه) أو الرقم القومي</label>
+              <input type="text" id="adminStudentQuery" placeholder="مثال: محمد حسن أو 312..." onkeydown="if(event.key==='Enter'){event.preventDefault();runAdminStudentSearch();}" />
+            </div>
+            <button type="button" class="btn-primary" onclick="runAdminStudentSearch()">بحث شامل</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>م</th>
+                  <th>الكود</th>
+                  <th>اسم الطالب</th>
+                  <th>المدرسة</th>
+                  <th>المرحلة</th>
+                  <th>الصف</th>
+                  <th>الإعاقة</th>
+                  <th>الذكاء</th>
+                  <th>الرقم القومي</th>
+                  <th>تليفون ولي الأمر</th>
+                </tr>
+              </thead>
+              <tbody id="adminSearchBody">
+                <tr><td colspan="10" style="text-align:center; color:#64748b;">اكتب اسم الطالب واضغط بحث شامل</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5) سجل التحويلات والحالات الخاصة -->
+        <div class="card hidden" id="subTabStatusLog">
+          <div class="print-only">
+            <img src="logo.jpg" alt="" style="width:52px; height:52px; border-radius:50%;" onerror="this.style.display='none'" />
+            <div>
+              <div style="font-weight:700; font-size:14px;">محافظة قنا - إدارة نجع حمادي التعليمية - قسم الدمج التربوي</div>
+              <div style="font-size:13px; margin-top:4px;">سجل التحويلات والحالات الخاصة</div>
+            </div>
+          </div>
+
+          <div class="section-title no-print">
+            <span>سجل التحويلات والحالات الخاصة (نقل / رسوب / سحب ملف / وفاة)</span>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-outline" onclick="loadAdminStatusLog()">تحديث السجل</button>
+              <button type="button" class="btn-secondary" onclick="printSection('statusLog')">طباعة السجل</button>
+            </div>
+          </div>
+          <div class="search-row no-print" style="margin-bottom:10px;">
+            <div>
+              <label>فلترة حسب نوع الحالة</label>
+              <select id="filterStatusLogType" onchange="renderStatusLogTable()">
+                <option value="ALL">جميع الحالات</option>
+                <option value="نقل لمدرسة أخرى داخل الإدارة">نقل لمدرسة أخرى داخل الإدارة</option>
+                <option value="تحويل خارج الإدارة">تحويل خارج الإدارة</option>
+                <option value="تخطى مرات الرسوب">تخطى مرات الرسوب</option>
+                <option value="سحب ملفه">سحب ملفه</option>
+                <option value="توفى">توفى</option>
+              </select>
+            </div>
+            <div>
+              <label>بحث بالاسم أو الرقم القومي أو المدرسة</label>
+              <input type="text" id="filterStatusLogText" placeholder="ابحث..." oninput="renderStatusLogTable()" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>م</th>
+                  <th>التاريخ</th>
+                  <th>الحالة</th>
+                  <th>اسم الطالب</th>
+                  <th>الرقم القومي</th>
+                  <th>المدرسة السابقة</th>
+                  <th>إلى مدرسة / البيان</th>
+                  <th>الصف</th>
+                </tr>
+              </thead>
+              <tbody id="statusLogBody">
+                <tr><td colspan="8" style="text-align:center; color:#64748b;">لا توجد حالات مسجلة حتى الآن</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -1017,6 +1242,8 @@
 
     let ADMIN_SCHOOLS_CACHE = [];
     let ADMIN_STATUS_LOG_CACHE = [];
+    let ADMIN_EXAM_DATA = null;
+    let REG_CLOSED_STATE = false;
     let FOUND_STUDENT_TO_DELETE = null;
     let FOUND_STUDENT_TO_RESTORE = null;
     let FOUND_STATUS_ARCHIVED = null;
@@ -1061,6 +1288,44 @@
         if (!proceed) return { ok: false, silent: true };
       }
       return { ok: true };
+    }
+
+    function applyRegistrationLockUI(isClosed) {
+      REG_CLOSED_STATE = Boolean(isClosed);
+      const banner = document.getElementById('regClosedBanner');
+      const submitBtn = document.getElementById('submitBtn');
+      const noStuBtn = document.getElementById('noStudentsBtn');
+      const manageCard = document.getElementById('manageStudentCard');
+
+      if (REG_CLOSED_STATE) {
+        banner.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'تم إغلاق باب التسجيل للمراجعة';
+        noStuBtn.disabled = true;
+        manageCard.classList.add('hidden');
+      } else {
+        banner.classList.add('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'حفظ وإرسال البيانات';
+        noStuBtn.disabled = false;
+        manageCard.classList.remove('hidden');
+      }
+
+      const badge = document.getElementById('regStatusBadge');
+      const toggleBtn = document.getElementById('toggleRegBtn');
+      if (badge && toggleBtn) {
+        if (REG_CLOSED_STATE) {
+          badge.className = 'badge badge-pending';
+          badge.textContent = 'مغلق للمراجعة';
+          toggleBtn.className = 'btn-quick-ok';
+          toggleBtn.textContent = 'فتح باب التسجيل للمدارس';
+        } else {
+          badge.className = 'badge badge-sent';
+          badge.textContent = 'مفتوح الآن';
+          toggleBtn.className = 'btn-quick-late';
+          toggleBtn.textContent = 'إغلاق باب التسجيل للمراجعة';
+        }
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1117,25 +1382,28 @@
     async function refreshSchoolsFromServer() {
       try {
         const res = await callApi('getPublicSchools');
-        if (res && res.ok && Array.isArray(res.schools) && res.schools.length) {
-          SCHOOLS_RAW = res.schools;
-          const dl = document.getElementById('schoolsDatalist');
-          dl.innerHTML = '';
-          const seen = new Set();
-          SCHOOLS_RAW.forEach(s => {
-            if (!seen.has(s[1])) {
-              seen.add(s[1]);
-              const opt = document.createElement('option');
-              opt.value = s[1];
-              dl.appendChild(opt);
-            }
-          });
-          renderSchoolOptions();
-          const saved = localStorage.getItem('inclusion_school_v4');
-          if (saved) {
-            const data = JSON.parse(saved);
-            if (!data.isManual && data.schoolName) {
-              document.getElementById('schoolSelect').value = data.schoolName;
+        if (res && res.ok) {
+          applyRegistrationLockUI(res.regClosed);
+          if (Array.isArray(res.schools) && res.schools.length) {
+            SCHOOLS_RAW = res.schools;
+            const dl = document.getElementById('schoolsDatalist');
+            dl.innerHTML = '';
+            const seen = new Set();
+            SCHOOLS_RAW.forEach(s => {
+              if (!seen.has(s[1])) {
+                seen.add(s[1]);
+                const opt = document.createElement('option');
+                opt.value = s[1];
+                dl.appendChild(opt);
+              }
+            });
+            renderSchoolOptions();
+            const saved = localStorage.getItem('inclusion_school_v4');
+            if (saved) {
+              const data = JSON.parse(saved);
+              if (!data.isManual && data.schoolName) {
+                document.getElementById('schoolSelect').value = data.schoolName;
+              }
             }
           }
         }
@@ -1396,16 +1664,38 @@
       }
     }
 
+    function switchAdminSubTab(subId, btn) {
+      ['subTabCompliance', 'subTabExam', 'subTabAlerts', 'subTabSearch', 'subTabStatusLog'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(subId).classList.remove('hidden');
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('alertBox').className = 'alert';
+
+      if (subId === 'subTabExam') loadExamPrintReport();
+      if (subId === 'subTabAlerts') loadIqAlertsReport();
+      if (subId === 'subTabStatusLog') loadAdminStatusLog();
+    }
+
     function printSection(mode) {
       if (mode === 'admin') {
         const statusTxt = document.getElementById('filterStatus').options[document.getElementById('filterStatus').selectedIndex].text;
         const typeTxt = document.getElementById('filterType').options[document.getElementById('filterType').selectedIndex].text;
         document.getElementById('printAdminTitle').textContent = 'تقرير متابعة المدارس - الحالة: ' + statusTxt + ' | المرحلة: ' + typeTxt;
+      } else if (mode === 'exam') {
+        const stTxt = document.getElementById('examFilterStage').options[document.getElementById('examFilterStage').selectedIndex].text;
+        const grTxt = document.getElementById('examFilterGrade').options[document.getElementById('examFilterGrade').selectedIndex].text;
+        document.getElementById('printExamTitle').textContent = 'كشف توزيع امتحانات النقل للمطبعة — ' + stTxt + ' | ' + grTxt;
       }
       window.print();
     }
 
     async function reportNoStudents() {
+      if (REG_CLOSED_STATE) {
+        showAlert('error', 'تم إغلاق باب التسجيل حاليًا للمراجعة.');
+        return;
+      }
       const schoolName = getActiveSchoolName();
       const schoolType = document.getElementById('schoolType').value;
       if (!schoolName || !schoolType) {
@@ -1420,16 +1710,21 @@
 
       try {
         const res = await callApi('submitNoStudents', { schoolName: schoolName, schoolType: schoolType });
+        if (res.regClosed) applyRegistrationLockUI(true);
         showAlert(res.ok ? 'success' : 'error', res.message);
       } catch (err) {
         showAlert('error', 'تعذر الاتصال بالسيرفر: ' + err.message);
       } finally {
-        btn.disabled = false;
+        if (!REG_CLOSED_STATE) btn.disabled = false;
       }
     }
 
     async function submitForm(e) {
       e.preventDefault();
+      if (REG_CLOSED_STATE) {
+        showAlert('error', 'تم إغلاق باب التسجيل حاليًا للمراجعة.');
+        return;
+      }
       const schoolName = getActiveSchoolName();
       const schoolType = document.getElementById('schoolType').value;
       const studentName = document.getElementById('studentName').value.trim();
@@ -1489,6 +1784,7 @@
 
       try {
         const res = await callApi('saveStudent', payload);
+        if (res.regClosed) applyRegistrationLockUI(true);
         if (res.ok) {
           showAlert('success', res.message);
           ['studentName', 'grade', 'disabilityType', 'iqScore', 'parentPhone', 'nationalId', 'birthDate', 'age', 'notes'].forEach(id => {
@@ -1502,8 +1798,10 @@
       } catch (err) {
         showAlert('error', 'تعذر الاتصال بالسيرفر: ' + err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'حفظ وإرسال البيانات';
+        if (!REG_CLOSED_STATE) {
+          btn.disabled = false;
+          btn.textContent = 'حفظ وإرسال البيانات';
+        }
       }
     }
 
@@ -1698,6 +1996,7 @@
           parentPhone: parentPhone,
           notes: document.getElementById('editNotes').value.trim()
         });
+        if (res.regClosed) applyRegistrationLockUI(true);
         showAlert(res.ok ? 'success' : 'error', res.message);
         if (res.ok) {
           document.getElementById('deletePreviewBox').classList.add('hidden');
@@ -1750,6 +2049,7 @@
           newGrade: document.getElementById('transferNewGrade').value,
           detailsNote: document.getElementById('statusDetailsInput').value.trim()
         });
+        if (res.regClosed) applyRegistrationLockUI(true);
         showAlert(res.ok ? 'success' : 'error', res.message);
         if (res.ok) {
           document.getElementById('deletePreviewBox').classList.add('hidden');
@@ -1778,6 +2078,7 @@
           id: FOUND_STATUS_ARCHIVED.id,
           nationalId: FOUND_STATUS_ARCHIVED.nationalId
         });
+        if (res.regClosed) applyRegistrationLockUI(true);
         showAlert(res.ok ? 'success' : 'error', res.message);
         if (res.ok) {
           document.getElementById('statusRestoreBox').classList.add('hidden');
@@ -1808,6 +2109,7 @@
           nationalId: target.nationalId,
           reason: document.getElementById('deleteReasonInput').value.trim()
         });
+        if (res.regClosed) applyRegistrationLockUI(true);
         showAlert(res.ok ? 'success' : 'error', res.message);
         if (res.ok) {
           document.getElementById('deletePreviewBox').classList.add('hidden');
@@ -1839,6 +2141,7 @@
           id: FOUND_STUDENT_TO_RESTORE.id,
           nationalId: FOUND_STUDENT_TO_RESTORE.nationalId
         });
+        if (res.regClosed) applyRegistrationLockUI(true);
         showAlert(res.ok ? 'success' : 'error', res.message);
         if (res.ok) {
           document.getElementById('restorePreviewBox').classList.add('hidden');
@@ -1869,9 +2172,8 @@
         document.getElementById('alertBox').className = 'alert';
         ADMIN_SCHOOLS_CACHE = res.schools || [];
         document.getElementById('adminLoginCard').classList.add('hidden');
-        document.getElementById('adminReportCard').classList.remove('hidden');
-        document.getElementById('adminStatusLogCard').classList.remove('hidden');
-        loadAdminStatusLog();
+        document.getElementById('adminWorkspace').classList.remove('hidden');
+        applyRegistrationLockUI(res.regClosed);
 
         let adminAll = 0, inclusionTotal = 0, sent = 0, none = 0, pending = 0, excluded = 0, manualCount = 0;
         ADMIN_SCHOOLS_CACHE.forEach(s => {
@@ -1909,6 +2211,27 @@
         renderAdminTable();
       } catch (err) {
         showAlert('error', 'تعذر تحميل التقرير: ' + err.message);
+      }
+    }
+
+    async function toggleRegStatusAction() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const nextClosed = !REG_CLOSED_STATE;
+      const confirmMsg = nextClosed
+        ? 'هل تريد إغلاق باب التسجيل والتعديل على المدارس الآن للمراجعة؟'
+        : 'هل تريد إعادة فتح باب التسجيل والتعديل للمدارس الآن؟';
+      if (!confirm(confirmMsg)) return;
+
+      const btn = document.getElementById('toggleRegBtn');
+      btn.disabled = true;
+      try {
+        const res = await callApi('setRegistrationStatus', { pin: pin, closed: nextClosed });
+        showAlert(res.ok ? 'success' : 'error', res.message);
+        if (res.ok) applyRegistrationLockUI(res.regClosed);
+      } catch (err) {
+        showAlert('error', 'تعذر تحديث حالة التسجيل: ' + err.message);
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -2190,6 +2513,239 @@
       }
     }
 
+    // ---- كشف المطبعة والامتحانات (نقل) ----
+    async function loadExamPrintReport() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (!pin) return;
+      const schoolTbody = document.querySelector('#examSchoolTable tbody');
+      schoolTbody.innerHTML = '<tr><td style="text-align:center;">جاري حساب أعداد المطبعة...</td></tr>';
+
+      try {
+        const res = await callApi('getExamPrintReport', { pin: pin });
+        if (!res.ok) {
+          showAlert('error', res.message);
+          return;
+        }
+        ADMIN_EXAM_DATA = res;
+        renderExamTables();
+      } catch (err) {
+        schoolTbody.innerHTML = '<tr><td style="text-align:center; color:#dc2626;">تعذر التحميل: ' + err.message + '</td></tr>';
+      }
+    }
+
+    function renderExamTables() {
+      if (!ADMIN_EXAM_DATA) return;
+      const sThead = document.querySelector('#examSchoolTable thead');
+      const sTbody = document.querySelector('#examSchoolTable tbody');
+      const mThead = document.querySelector('#examSummaryTable thead');
+      const mTbody = document.querySelector('#examSummaryTable tbody');
+
+      if (ADMIN_EXAM_DATA.empty || !ADMIN_EXAM_DATA.disabilities.length) {
+        sThead.innerHTML = '';
+        sTbody.innerHTML = '<tr><td style="text-align:center; color:#64748b;">لا توجد بيانات طلاب في صفوف النقل المطلوبة حتى الآن.</td></tr>';
+        mThead.innerHTML = '';
+        mTbody.innerHTML = '';
+        return;
+      }
+
+      const disList = ADMIN_EXAM_DATA.disabilities;
+      const fStage = document.getElementById('examFilterStage').value;
+      const fGrade = document.getElementById('examFilterGrade').value;
+      const fSchool = normAr(document.getElementById('examFilterSchool').value);
+
+      // بناء رأس جدول المدارس
+      const trH1 = document.createElement('tr');
+      ['م', 'المرحلة', 'اسم المدرسة', 'الصف الدراسي', ...disList, 'الإجمالي'].forEach(h => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        trH1.appendChild(th);
+      });
+      sThead.innerHTML = '';
+      sThead.appendChild(trH1);
+
+      const filteredRows = ADMIN_EXAM_DATA.schoolRows.filter(r => {
+        if (fStage !== 'ALL' && r.stage !== fStage) return false;
+        if (fGrade !== 'ALL' && r.grade !== fGrade) return false;
+        if (fSchool && !normAr(r.school).includes(fSchool)) return false;
+        return true;
+      });
+
+      sTbody.innerHTML = '';
+      if (!filteredRows.length) {
+        sTbody.innerHTML = '<tr><td colspan="' + (5 + disList.length) + '" style="text-align:center; color:#64748b;">لا توجد بيانات مطابقة للفلتر.</td></tr>';
+      } else {
+        const subTotals = new Array(disList.length).fill(0);
+        let subGrand = 0;
+
+        filteredRows.forEach((r, idx) => {
+          const tr = document.createElement('tr');
+          [idx + 1, r.stage, r.school, r.grade].forEach(v => {
+            const td = document.createElement('td');
+            td.textContent = v;
+            tr.appendChild(td);
+          });
+          r.counts.forEach((c, cIdx) => {
+            subTotals[cIdx] += c;
+            const td = document.createElement('td');
+            td.textContent = c;
+            td.style.textAlign = 'center';
+            if (c > 0) td.style.fontWeight = '700';
+            tr.appendChild(td);
+          });
+          subGrand += r.total;
+          const tdTot = document.createElement('td');
+          tdTot.textContent = r.total;
+          tdTot.style.fontWeight = '800';
+          tdTot.style.color = '#1e3a8a';
+          tdTot.style.textAlign = 'center';
+          tr.appendChild(tdTot);
+          sTbody.appendChild(tr);
+        });
+
+        const trFoot = document.createElement('tr');
+        trFoot.style.background = '#f1f5f9';
+        trFoot.style.fontWeight = '800';
+        ['', 'إجمالي المعروض', '', ''].forEach(v => {
+          const td = document.createElement('td');
+          td.textContent = v;
+          trFoot.appendChild(td);
+        });
+        subTotals.forEach(c => {
+          const td = document.createElement('td');
+          td.textContent = c;
+          td.style.textAlign = 'center';
+          trFoot.appendChild(td);
+        });
+        const tdG = document.createElement('td');
+        tdG.textContent = subGrand;
+        tdG.style.textAlign = 'center';
+        trFoot.appendChild(tdG);
+        sTbody.appendChild(trFoot);
+      }
+
+      // جدول إجمالي المطبعة المجمع
+      const trH2 = document.createElement('tr');
+      ['الصف الدراسي', ...disList, 'جملة الصف'].forEach(h => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        trH2.appendChild(th);
+      });
+      mThead.innerHTML = '';
+      mThead.appendChild(trH2);
+
+      mTbody.innerHTML = '';
+      ADMIN_EXAM_DATA.gradeRows.forEach(g => {
+        const tr = document.createElement('tr');
+        const tdG = document.createElement('td');
+        tdG.textContent = g.grade;
+        tdG.style.fontWeight = '700';
+        tr.appendChild(tdG);
+        g.counts.forEach(c => {
+          const td = document.createElement('td');
+          td.textContent = c;
+          td.style.textAlign = 'center';
+          tr.appendChild(td);
+        });
+        const tdT = document.createElement('td');
+        tdT.textContent = g.total;
+        tdT.style.fontWeight = '800';
+        tdT.style.textAlign = 'center';
+        tr.appendChild(tdT);
+        mTbody.appendChild(tr);
+      });
+
+      const trMTotal = document.createElement('tr');
+      trMTotal.style.background = '#e2e8f0';
+      trMTotal.style.fontWeight = '800';
+      const tdLbl = document.createElement('td');
+      tdLbl.textContent = 'الإجمالي الكلي';
+      trMTotal.appendChild(tdLbl);
+      ADMIN_EXAM_DATA.grandCounts.forEach(c => {
+        const td = document.createElement('td');
+        td.textContent = c;
+        td.style.textAlign = 'center';
+        trMTotal.appendChild(td);
+      });
+      const tdGT = document.createElement('td');
+      tdGT.textContent = ADMIN_EXAM_DATA.totalCount;
+      tdGT.style.textAlign = 'center';
+      trMTotal.appendChild(tdGT);
+      mTbody.appendChild(trMTotal);
+    }
+
+    // ---- تنبيهات الذكاء للمراجعة ----
+    async function loadIqAlertsReport() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (!pin) return;
+      const tbody = document.getElementById('iqAlertsBody');
+      const badge = document.getElementById('alertsCountBadge');
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">جاري الفحص...</td></tr>';
+
+      try {
+        const res = await callApi('getIqAlertsReport', { pin: pin });
+        if (!res.ok) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#dc2626;">' + res.message + '</td></tr>';
+          return;
+        }
+        const items = res.items || [];
+        badge.textContent = '(العدد: ' + items.length + ')';
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#166534;">ممتاز — لا توجد حالات بها تعارض في درجات الذكاء حاليًا.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        items.forEach((it, idx) => {
+          const tr = document.createElement('tr');
+          [idx + 1, it.schoolName, it.studentName, it.grade, it.disabilityType, it.iqScore, it.reason, it.parentPhone, it.nationalId].forEach(v => {
+            const td = document.createElement('td');
+            td.textContent = v;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#dc2626;">تعذر التحميل: ' + err.message + '</td></tr>';
+      }
+    }
+
+    // ---- بحث شامل باسم الطالب في الإدارة ----
+    async function runAdminStudentSearch() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      const query = document.getElementById('adminStudentQuery').value.trim();
+      const tbody = document.getElementById('adminSearchBody');
+      if (!query || query.length < 2) {
+        showAlert('error', 'أدخل حرفين على الأقل للبحث باسم الطالب.');
+        return;
+      }
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;">جاري البحث...</td></tr>';
+
+      try {
+        const res = await callApi('searchStudentsAdmin', { pin: pin, query: query });
+        if (!res.ok) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#dc2626;">' + res.message + '</td></tr>';
+          return;
+        }
+        const items = res.items || [];
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#64748b;">لا توجد نتائج مطابقة لهذا الاسم.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = '';
+        items.forEach((it, idx) => {
+          const tr = document.createElement('tr');
+          [idx + 1, it.id, it.studentName, it.schoolName, it.schoolType, it.grade, it.disabilityType, it.iqScore, it.nationalId, it.parentPhone].forEach(v => {
+            const td = document.createElement('td');
+            td.textContent = v;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#dc2626;">حدث خطأ: ' + err.message + '</td></tr>';
+      }
+    }
+
+    // ---- سجل التحويلات والحالات الخاصة ----
     async function loadAdminStatusLog() {
       const pin = document.getElementById('adminPinInput').value.trim();
       if (!pin) return;
