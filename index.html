@@ -333,6 +333,13 @@
       th, td { border: 1px solid #333; padding: 5px; }
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    @media print {
+      #subTabExam .table-wrap { overflow: visible !important; }
+      #examTotalsTable th, #examTotalsTable td { font-size: 9px; padding: 3px; white-space: normal; }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -845,7 +852,8 @@
             <span>تجهيز كشوف الامتحانات والمطبعة (صفوف النقل: 1–6 ابتدائي، 1–2 إعدادي، 1 ثانوي)</span>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn-outline" onclick="loadExamPrintReport()">تحديث الأعداد</button>
-              <button type="button" class="btn-secondary" onclick="printSection('exam')">طباعة كشف المطبعة</button>
+              <button type="button" class="btn-secondary" onclick="printSection('exam')">طباعة / حفظ PDF</button>
+              <button type="button" class="btn-secondary" onclick="exportExamExcel()">تنزيل Excel</button>
             </div>
           </div>
 
@@ -881,15 +889,23 @@
             </div>
           </div>
 
-          <div style="font-weight:700; color:var(--primary); margin-top:8px;">1) تفصيل المدارس والصفوف ونوع الإعاقة:</div>
-          <div class="table-wrap">
+          <div class="no-print" style="font-weight:700; color:var(--primary); margin-top:8px;"> تفصيل المدارس والصفوف ونوع الإعاقة:</div>
+          <div class="table-wrap no-print">
             <table id="examSchoolTable">
               <thead></thead>
               <tbody><tr><td style="text-align:center; color:#64748b;">جاري التحميل...</td></tr></tbody>
             </table>
           </div>
 
-          <div style="font-weight:700; color:#0f766e; margin-top:20px;">2) إجمالي المطبعة المجمع على مستوى الإدارة (الصف × نوع الإعاقة):</div>
+          <div style="font-weight:700; color:#0f766e; margin-top:20px;">أعداد الطباعة على مستوى الإدارة (الصف × نوع الإعاقة):</div>
+          <div class="table-wrap">
+            <table id="examTotalsTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div style="font-weight:700; color:#0f766e; margin-top:20px; break-before:page;">توزيع المظاريف (مدرسة مدرسة):</div>
           <div class="table-wrap">
             <table id="examSummaryTable">
               <thead></thead>
@@ -2548,10 +2564,21 @@
         return;
       }
 
-      const disList = ADMIN_EXAM_DATA.disabilities;
+      const allDis = ADMIN_EXAM_DATA.disabilities;
       const fStage = document.getElementById('examFilterStage').value;
       const fGrade = document.getElementById('examFilterGrade').value;
       const fSchool = normAr(document.getElementById('examFilterSchool').value);
+
+      const filteredRows = ADMIN_EXAM_DATA.schoolRows.filter(r => {
+        if (fStage !== 'ALL' && r.stage !== fStage) return false;
+        if (fGrade !== 'ALL' && r.grade !== fGrade) return false;
+        if (fSchool && !normAr(r.school).includes(fSchool)) return false;
+        return true;
+      });
+
+      // الأعمدة: الإعاقات التي بها طلاب ضمن الفلتر الحالي فقط
+      const used = allDis.map((d, i) => i).filter(i => filteredRows.some(r => r.counts[i] > 0));
+      const disList = used.map(i => allDis[i]);
 
       // بناء رأس جدول المدارس
       const trH1 = document.createElement('tr');
@@ -2562,13 +2589,6 @@
       });
       sThead.innerHTML = '';
       sThead.appendChild(trH1);
-
-      const filteredRows = ADMIN_EXAM_DATA.schoolRows.filter(r => {
-        if (fStage !== 'ALL' && r.stage !== fStage) return false;
-        if (fGrade !== 'ALL' && r.grade !== fGrade) return false;
-        if (fSchool && !normAr(r.school).includes(fSchool)) return false;
-        return true;
-      });
 
       sTbody.innerHTML = '';
       if (!filteredRows.length) {
@@ -2584,10 +2604,10 @@
             td.textContent = v;
             tr.appendChild(td);
           });
-          r.counts.forEach((c, cIdx) => {
+          used.map(i => r.counts[i]).forEach((c, cIdx) => {
             subTotals[cIdx] += c;
             const td = document.createElement('td');
-            td.textContent = c;
+            td.textContent = c || '-';
             td.style.textAlign = 'center';
             if (c > 0) td.style.fontWeight = '700';
             tr.appendChild(td);
@@ -2623,54 +2643,74 @@
         sTbody.appendChild(trFoot);
       }
 
-      // جدول إجمالي المطبعة المجمع
-      const trH2 = document.createElement('tr');
-      ['الصف الدراسي', ...disList, 'جملة الصف'].forEach(h => {
-        const th = document.createElement('th');
-        th.textContent = h;
-        trH2.appendChild(th);
-      });
-      mThead.innerHTML = '';
-      mThead.appendChild(trH2);
-
-      mTbody.innerHTML = '';
-      ADMIN_EXAM_DATA.gradeRows.forEach(g => {
-        const tr = document.createElement('tr');
-        const tdG = document.createElement('td');
-        tdG.textContent = g.grade;
-        tdG.style.fontWeight = '700';
-        tr.appendChild(tdG);
-        g.counts.forEach(c => {
-          const td = document.createElement('td');
-          td.textContent = c;
-          td.style.textAlign = 'center';
-          tr.appendChild(td);
+      // أعداد الطباعة: مجمعة بالصف، وتتبع الفلتر
+      const tHead = document.querySelector('#examTotalsTable thead');
+      const tBody = document.querySelector('#examTotalsTable tbody');
+      tHead.innerHTML = '';
+      tBody.innerHTML = '';
+      if (filteredRows.length) {
+        const addRow = (parent, cells, bold) => {
+          const tr = document.createElement('tr');
+          if (bold) tr.style.fontWeight = '800';
+          cells.forEach((v, i) => {
+            const td = document.createElement(parent === tHead ? 'th' : 'td');
+            td.textContent = v;
+            if (i) td.style.textAlign = 'center';
+            tr.appendChild(td);
+          });
+          parent.appendChild(tr);
+        };
+        const sumCol = (rows, i) => rows.reduce((s, r) => s + r.counts[i], 0);
+        const sumAll = rows => rows.reduce((s, r) => s + r.total, 0);
+        addRow(tHead, ['الصف الدراسي', ...disList, 'جملة الصف']);
+        ADMIN_EXAM_DATA.gradeRows.forEach(g => {
+          const rows = filteredRows.filter(r => r.grade === g.grade);
+          if (rows.length) addRow(tBody, [g.grade, ...used.map(i => sumCol(rows, i) || '-'), sumAll(rows)]);
         });
-        const tdT = document.createElement('td');
-        tdT.textContent = g.total;
-        tdT.style.fontWeight = '800';
-        tdT.style.textAlign = 'center';
-        tr.appendChild(tdT);
-        mTbody.appendChild(tr);
-      });
+        addRow(tBody, ['الإجمالي الكلي', ...used.map(i => sumCol(filteredRows, i)), sumAll(filteredRows)], true);
+      }
 
-      const trMTotal = document.createElement('tr');
-      trMTotal.style.background = '#e2e8f0';
-      trMTotal.style.fontWeight = '800';
-      const tdLbl = document.createElement('td');
-      tdLbl.textContent = 'الإجمالي الكلي';
-      trMTotal.appendChild(tdLbl);
-      ADMIN_EXAM_DATA.grandCounts.forEach(c => {
-        const td = document.createElement('td');
-        td.textContent = c;
-        td.style.textAlign = 'center';
-        trMTotal.appendChild(td);
+      // توزيع المظاريف: مدرسة مدرسة، ويتبع الفلتر
+      mThead.innerHTML = '<tr><th>اسم المدرسة</th><th>الصف الدراسي</th><th>الجملة</th><th>البيان</th></tr>';
+      mTbody.innerHTML = '';
+      const key = r => r.stage + '||' + r.school;
+      filteredRows.forEach((r, i) => {
+        const tr = mTbody.insertRow();
+        if (i === 0 || key(filteredRows[i - 1]) !== key(r)) {
+          const td = tr.insertCell();
+          td.textContent = r.school;
+          td.style.fontWeight = '800';
+          td.rowSpan = filteredRows.filter(x => key(x) === key(r)).length;
+        }
+        tr.insertCell().textContent = r.grade;
+        const tdN = tr.insertCell();
+        tdN.textContent = r.total;
+        tdN.style.textAlign = 'center';
+        tdN.style.fontWeight = '800';
+        tr.insertCell().textContent = r.details;
       });
-      const tdGT = document.createElement('td');
-      tdGT.textContent = ADMIN_EXAM_DATA.totalCount;
-      tdGT.style.textAlign = 'center';
-      trMTotal.appendChild(tdGT);
-      mTbody.appendChild(trMTotal);
+      if (filteredRows.length) {
+        const tr = mTbody.insertRow();
+        tr.style.fontWeight = '800';
+        const td = tr.insertCell();
+        td.colSpan = 4;
+        td.textContent = 'الإجمالي الكلي: ' + filteredRows.reduce((s, r) => s + r.total, 0);
+      }
+    }
+
+    function exportExamExcel() {
+      const table = document.getElementById('examSummaryTable');
+      if (!window.XLSX) return showAlert('error', 'مكتبة Excel لم تُحمّل، تأكد من الإنترنت وأعد تحميل الصفحة.');
+      if (!table.querySelector('tbody tr')) return showAlert('error', 'لا توجد بيانات لتنزيلها.');
+      const ws = XLSX.utils.table_to_sheet(table);
+      ws['!cols'] = [{ wch: 35 }, { wch: 20 }, { wch: 10 }, { wch: 65 }];
+      const wb = XLSX.utils.book_new();
+      const totals = XLSX.utils.table_to_sheet(document.getElementById('examTotalsTable'));
+      totals['!cols'] = [{ wch: 22 }].concat(Array(12).fill({ wch: 16 }));
+      XLSX.utils.book_append_sheet(wb, totals, 'أعداد الطباعة');
+      XLSX.utils.book_append_sheet(wb, ws, 'توزيع المظاريف');
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.writeFile(wb, 'ملخص_المطبعة.xlsx');
     }
 
     // ---- تنبيهات الذكاء للمراجعة ----
