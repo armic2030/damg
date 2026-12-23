@@ -477,6 +477,15 @@
               <input type="text" id="age" placeholder="يُحسب تلقائيًا" />
             </div>
 
+            <div id="techFields" class="full hidden" style="display:none; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
+              <div id="genBox"><label>الشعبة / المسار <span class="req">*</span></label><select id="genTrack"></select></div>
+              <div><label>التخصص <span class="req">*</span></label><input type="text" id="techSpec" placeholder="مثال: فني مبيعات" /></div>
+              <div><label>النظام <span class="req">*</span></label><select id="techSystem"><option value="">-- اختر --</option><option value="جدارات">جدارات</option><option value="نظام قديم">نظام قديم</option><option value="عمال">عمال</option></select></div>
+              <div><label>القيد <span class="req">*</span></label><select id="techEnroll"><option value="">-- اختر --</option><option value="منتظم">منتظم</option><option value="منازل">منازل</option><option value="مهني">مهني</option></select></div>
+              <div><label>المرافق <span class="req">*</span></label><select id="techEscort"><option value="">-- اختر --</option><option value="نعم">نعم</option><option value="لا">لا</option></select></div>
+              <div><label>اللغة الأجنبية الثانية <span class="req">*</span></label><select id="techLang"><option value="">-- اختر --</option><option value="معفي">معفي</option><option value="غير معفي">غير معفي</option></select></div>
+            </div>
+
             <div class="full">
               <label>ملاحظات</label>
               <textarea id="notes" rows="2" placeholder="أي ملاحظات إضافية..."></textarea>
@@ -1561,6 +1570,7 @@
       const schoolType = document.getElementById('schoolType').value;
       const gradeSelect = document.getElementById('grade');
       const prev = gradeSelect.value;
+      const tech = document.getElementById('techFields');
       const list = GRADES_BY_TYPE[schoolType] || ALL_GRADES;
 
       gradeSelect.innerHTML = '<option value="">-- اختر الصف الدراسي --</option>';
@@ -1571,6 +1581,34 @@
         gradeSelect.appendChild(opt);
       });
       if (prev && list.includes(prev)) gradeSelect.value = prev;
+      gradeSelect.onchange = updateExtraFields;
+      updateExtraFields();
+    }
+
+    function updateExtraFields() {
+      const type = document.getElementById('schoolType').value;
+      const grade = document.getElementById('grade').value;
+      const isTech = type === 'الفني';
+      const isGen = type === 'الثانوي' && (grade === 'الثاني الثانوي' || grade === 'الثالث الثانوي');
+      const box = document.getElementById('techFields');
+      box.classList.toggle('hidden', !(isTech || isGen));
+      box.style.display = isTech || isGen ? 'grid' : 'none';
+      document.getElementById('techSpec').parentElement.style.display = isTech ? '' : 'none';
+      document.getElementById('techSystem').parentElement.style.display = isTech ? '' : 'none';
+      document.getElementById('genBox').style.display = isGen ? '' : 'none';
+      const mehany = document.querySelector('#techEnroll option[value="مهني"]');
+      mehany.hidden = mehany.disabled = !isTech;
+      if (!isTech && document.getElementById('techEnroll').value === 'مهني') document.getElementById('techEnroll').value = '';
+
+      const groups = grade === 'الثاني الثانوي'
+        ? { 'بكالوريا': ['الطب وعلوم الحياة', 'الهندسة وعلوم الحاسب', 'الأعمال', 'الآداب والفنون'], 'ثانوية عامة': ['علمي', 'أدبي'] }
+        : { 'ثانوية عامة': ['علمي علوم', 'علمي رياضة', 'أدبي'] };
+      const track = document.getElementById('genTrack');
+      const old = track.value;
+      track.innerHTML = '<option value="">-- اختر --</option>' + Object.keys(groups).map(k =>
+        '<optgroup label="' + k + '">' + groups[k].map(v => '<option value="' + v + '">' + v + '</option>').join('') + '</optgroup>').join('');
+      track.value = old;
+      if (track.selectedIndex < 0) track.value = '';
     }
 
     function updateIqHint() {
@@ -1793,6 +1831,15 @@
         age: document.getElementById('age').value,
         notes: document.getElementById('notes').value
       };
+      const techIds = ['techSpec', 'techSystem', 'techEnroll', 'techEscort', 'techLang'];
+      techIds.forEach(id => payload[id] = document.getElementById(id).value.trim());
+      const isGen = schoolType === 'الثانوي' && (payload.grade === 'الثاني الثانوي' || payload.grade === 'الثالث الثانوي');
+      if (isGen) {
+        payload.techSpec = document.getElementById('genTrack').value;
+        payload.techSystem = '';
+      }
+      const needed = schoolType === 'الفني' ? techIds : isGen ? ['techSpec', 'techEnroll', 'techEscort', 'techLang'] : [];
+      if (needed.some(id => !payload[id])) return showAlert('error', 'برجاء استكمال البيانات الإضافية للمرحلة الثانوية.');
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
@@ -1803,7 +1850,7 @@
         if (res.regClosed) applyRegistrationLockUI(true);
         if (res.ok) {
           showAlert('success', res.message);
-          ['studentName', 'grade', 'disabilityType', 'iqScore', 'parentPhone', 'nationalId', 'birthDate', 'age', 'notes'].forEach(id => {
+          ['studentName', 'grade', 'disabilityType', 'iqScore', 'parentPhone', 'nationalId', 'birthDate', 'age', 'notes', 'genTrack', 'techSpec', 'techSystem', 'techEnroll', 'techEscort', 'techLang'].forEach(id => {
             document.getElementById(id).value = '';
           });
           document.getElementById('idCounter').textContent = '0 / 14 رقم (سيتم حساب تاريخ الميلاد والعمر تلقائيًا)';
