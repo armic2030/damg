@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام تسجيل طلاب الدمج - إدارة نجع حمادي التعليمية</title>
+  <!-- أيقونة التبويب في المتصفح (Favicon) -->
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="shortcut icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
   <style>
     :root {
       --primary: #1e3a8a;
@@ -340,9 +344,382 @@
       #examTotalsTable th, #examTotalsTable td { font-size: 9px; padding: 3px; white-space: normal; }
     }
   </style>
+
+  <!-- ========== تحسينات دائمة: الخلفية والألوان وتأثيرات الأزرار وتمييز المراحل ========== -->
+  <style id="permanent-ui-enhancements">
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.10), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.10), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(15, 118, 110, 0.08), transparent 40%),
+        linear-gradient(155deg, #eef2ff 0%, #f8fafc 48%, #ecfeff 100%);
+      background-attachment: fixed;
+    }
+
+    .card {
+      border-radius: 16px;
+      border: 1px solid rgba(203, 213, 225, 0.85);
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card:hover {
+      box-shadow: 0 10px 28px rgba(30, 58, 138, 0.09);
+      border-color: #bfdbfe;
+    }
+
+    .section-title {
+      position: relative;
+      padding-right: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .section-title::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 3px;
+      bottom: 10px;
+      width: 4px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #1e3a8a, #0ea5e9);
+    }
+
+    /* تأثيرات احترافية للأزرار */
+    .tab-btn, .subtab-btn, .btn-primary, .btn-secondary, .btn-outline,
+    .btn-quick-ok, .btn-quick-late, .suggest-item {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.22s ease,
+                  background-color 0.22s ease,
+                  border-color 0.22s ease,
+                  filter 0.22s ease;
+    }
+
+    .tab-btn:hover:not(:disabled),
+    .subtab-btn:hover:not(:disabled),
+    .btn-outline:hover:not(:disabled),
+    .btn-quick-ok:hover:not(:disabled),
+    .btn-quick-late:hover:not(:disabled),
+    .suggest-item:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.10);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.30);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.28);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      box-shadow: 0 6px 16px rgba(30, 58, 138, 0.28);
+    }
+    .subtab-btn.active {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      box-shadow: 0 5px 14px rgba(15, 118, 110, 0.26);
+    }
+
+    .btn-primary::after, .btn-secondary::after, .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+    .btn-primary:hover::after, .btn-secondary:hover::after, .tab-btn.active:hover::after {
+      left: 140%;
+    }
+
+    .tab-btn:active:not(:disabled),
+    .subtab-btn:active:not(:disabled),
+    .btn-primary:active:not(:disabled),
+    .btn-secondary:active:not(:disabled),
+    .btn-outline:active:not(:disabled),
+    .btn-quick-ok:active:not(:disabled),
+    .btn-quick-late:active:not(:disabled),
+    .suggest-item:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* تمييز المراحل والسكاشن (وخصوصًا التعليم الفني) */
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .stage-kg       { background: #fdf2f8; color: #9d174d; border-color: #f9a8d4; }
+    .stage-primary  { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+    .stage-prep     { background: #f0fdfa; color: #0f766e; border-color: #5eead4; }
+    .stage-sec      { background: #eef2ff; color: #4338ca; border-color: #a5b4fc; }
+    .stage-voc      { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+    .stage-tech     {
+      background: linear-gradient(135deg, #fffbeb, #ffedd5);
+      color: #b45309;
+      border-color: #f59e0b;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.18);
+    }
+    .stage-comm     { background: #faf5ff; color: #7e22ce; border-color: #d8b4fe; }
+    .stage-special  { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .stage-other    { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+
+    .school-card-accent {
+      border-right-width: 5px !important;
+      transition: border-right-color 0.25s ease, box-shadow 0.22s ease;
+    }
+    .stage-row-tech {
+      background: linear-gradient(90deg, rgba(255, 251, 235, 0.75), rgba(255, 237, 213, 0.45));
+    }
+
+    /* لوحات البيانات المنبثقة المميزة للتعليم الفني والثانوي/البكالوريا */
+    .stage-subpanel {
+      grid-column: 1 / -1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 4px 0;
+      animation: panelSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes panelSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .stage-subpanel-tech {
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      border: 1.5px solid #f97316;
+      border-right: 5px solid #c2410c;
+      box-shadow: 0 6px 18px rgba(194, 65, 12, 0.12);
+    }
+    .stage-subpanel-sec {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border: 1.5px solid #818cf8;
+      border-right: 5px solid #3730a3;
+      box-shadow: 0 6px 18px rgba(55, 48, 163, 0.12);
+    }
+    .stage-subpanel-student {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%);
+      border: 1.5px solid #2dd4bf;
+      border-right: 5px solid #0f766e;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.10);
+      margin-bottom: 14px;
+    }
+    .stage-subpanel-disability {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #93c5fd;
+      border-right: 5px solid #1e40af;
+      box-shadow: 0 6px 18px rgba(30, 64, 175, 0.08);
+      margin-top: 14px;
+    }
+    .subpanel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(100, 116, 139, 0.35);
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+    .stage-subpanel-tech .subpanel-header { color: #9a3412; }
+    .stage-subpanel-sec .subpanel-header { color: #312e81; }
+    .stage-subpanel-student .subpanel-header { color: #115e59; }
+    .stage-subpanel-disability .subpanel-header { color: #1e3a8a; }
+
+    /* تنبيه وزر إقرار عدم وجود طلاب دمج */
+    .no-students-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-top: 4px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fff7ed 100%);
+      border: 1.5px dashed #f59e0b;
+      border-radius: 12px;
+    }
+    .no-students-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #b45309;
+      animation: gentleNoticePulse 2.4s ease-in-out infinite;
+    }
+    .no-students-notice::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ea580c;
+      box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.65);
+      animation: noticeDotPing 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes gentleNoticePulse {
+      0%, 100% { opacity: 1; text-shadow: 0 0 0 rgba(245, 158, 11, 0); }
+      50% { opacity: 0.72; text-shadow: 0 0 10px rgba(245, 158, 11, 0.35); }
+    }
+    @keyframes noticeDotPing {
+      0%   { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.65); }
+      70%  { box-shadow: 0 0 0 8px rgba(234, 88, 12, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
+    }
+    .btn-no-students {
+      padding: 9px 16px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      border: 1px solid #c2410c;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28), 0 2px 0 #c2410c;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.22s ease,
+                  filter 0.2s ease;
+    }
+    .btn-no-students:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 7px 18px rgba(234, 88, 12, 0.38), 0 3px 0 #c2410c;
+    }
+    .btn-no-students:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25), 0 1px 0 #c2410c;
+    }
+    .subpanel-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid currentColor;
+    }
+    .subpanel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .subpanel-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 700px) {
+      .subpanel-grid, .subpanel-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .card { box-shadow: none !important; border: none !important; }
+      .stage-badge { border: 1px solid #94a3b8 !important; box-shadow: none !important; }
+    }
+  </style>
+
+  <!-- ========== [SEASONAL-EFFECTS-START] تأثيرات السنة الجديدة والشتاء (احذف هذا القسم فقط للعودة للشكل الأساسي) ========== -->
+  <style id="seasonal-effects-css">
+    #winterSnowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .seasonal-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.90), rgba(30, 58, 138, 0.88), rgba(14, 116, 144, 0.88));
+      color: #f8fafc;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      box-shadow: 0 6px 18px rgba(14, 116, 144, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .seasonal-ribbon-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seasonal-year-pill {
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: #451a03;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+    .seasonal-toggle-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #e0f2fe;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .seasonal-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+    .header {
+      box-shadow: 0 8px 26px rgba(30, 58, 138, 0.25), 0 0 0 2px rgba(186, 230, 253, 0.35);
+    }
+    @media print {
+      #winterSnowCanvas, .seasonal-ribbon { display: none !important; }
+    }
+  </style>
+  <!-- ========== [SEASONAL-EFFECTS-END] ========== -->
 </head>
 <body>
+  <!-- ========== [SEASONAL-EFFECTS-START] طبقة الثلج وشريط السنة الجديدة (يمكن حذفهما معًا) ========== -->
+  <canvas id="winterSnowCanvas" class="no-print" aria-hidden="true"></canvas>
+  <!-- ========== [SEASONAL-EFFECTS-END] ========== -->
+
   <div class="container">
+    <!-- ========== [SEASONAL-EFFECTS-START] شريط تهنئة السنة الجديدة والشتاء ========== -->
+    <div id="seasonalRibbon" class="seasonal-ribbon no-print">
+      <div class="seasonal-ribbon-text">
+        <span>❄️ شتاء دافئ وعام جديد سعيد</span>
+        <span class="seasonal-year-pill">✨ 2027</span>
+        <span style="opacity:0.9; font-weight:600;">تمنيات قسم الدمج التربوي بدوام التوفيق والنجاح</span>
+      </div>
+      <button type="button" id="toggleSnowBtn" class="seasonal-toggle-btn" onclick="toggleWinterSnow()">إيقاف الثلج ❄️</button>
+    </div>
+    <!-- ========== [SEASONAL-EFFECTS-END] ========== -->
+
     <div class="header no-print">
       <img src="logo.jpg" alt="شعار إدارة نجع حمادي التعليمية - قسم الدمج" class="header-logo" onerror="this.style.display='none'" />
       <div class="header-text">
@@ -367,9 +744,12 @@
     <!-- تبويب 1: تسجيل الطلاب -->
     <div id="formTab">
       <form id="studentForm" onsubmit="submitForm(event)">
-        <div class="card">
+        <div class="card school-card-accent" id="schoolInfoCard">
           <div class="section-title">
-            <span>بيانات المدرسة (تُحفظ تلقائيًا أثناء الإدخال)</span>
+            <span style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span>بيانات المدرسة (تُحفظ تلقائيًا أثناء الإدخال)</span>
+              <span id="formStageBadge" class="stage-badge hidden"></span>
+            </span>
             <button type="button" class="btn-link" onclick="clearSchoolInfo()">تغيير المدرسة</button>
           </div>
           <div class="grid">
@@ -407,88 +787,151 @@
               <div id="manualSuggestionsBox" class="suggest-box hidden"></div>
             </div>
 
-            <div class="full" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px dashed #e2e8f0;">
-              <span class="hint" style="margin:0;">في حال عدم وجود طلاب دمج بالمدرسة حاليًا، اضغط زر الإقرار:</span>
-              <button type="button" id="noStudentsBtn" class="btn-outline" onclick="reportNoStudents()">إقرار: لا يوجد طلاب دمج بالمدرسة</button>
+            <div class="full no-students-strip">
+              <span class="no-students-notice">في حال عدم وجود طلاب دمج بالمدرسة حاليًا، اضغط زر الإقرار:</span>
+              <button type="button" id="noStudentsBtn" class="btn-no-students" onclick="reportNoStudents()">إقرار: لا يوجد طلاب دمج بالمدرسة</button>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="section-title">
-            <span>بيانات الطالب</span>
+          <!-- 1. لوحة بيانات الطالب الأساسية -->
+          <div id="studentIdentityPanel" class="stage-subpanel stage-subpanel-student">
+            <div class="subpanel-header">
+              <span>بيانات الطالب</span>
+              <span class="subpanel-pill">البيانات الأساسية</span>
+            </div>
+            <div class="grid">
+              <div class="full">
+                <label>اسم الطالب رباعي <span class="req">*</span></label>
+                <input type="text" id="studentName" required placeholder="اكتب الاسم رباعيًا كاملًا كما في شهادة الميلاد (بدون أرقام)" />
+                <div class="hint">الأسماء المركبة مثل (عبد الرحمن / نجم الدين / حسب الله) تُحسب بشكل طبيعي</div>
+              </div>
+
+              <div>
+                <label>الرقم القومي (14 رقم) <span class="req">*</span></label>
+                <input type="text" id="nationalId" required maxlength="14" inputmode="numeric" placeholder="14 رقمًا بدون مسافات" oninput="handleNationalIdInput()" />
+                <div class="hint" id="idCounter">0 / 14 رقم (سيتم حساب تاريخ الميلاد والعمر تلقائيًا)</div>
+              </div>
+
+              <div>
+                <label>الصف الدراسي <span class="req">*</span></label>
+                <select id="grade" required>
+                  <option value="">-- اختر الصف الدراسي --</option>
+                </select>
+              </div>
+
+              <div>
+                <label>تاريخ الميلاد</label>
+                <input type="date" id="birthDate" onchange="updateAgeFromBirthDate()" />
+              </div>
+
+              <div>
+                <label>العمر (بتاريخ اليوم)</label>
+                <input type="text" id="age" placeholder="يُحسب تلقائيًا" />
+              </div>
+            </div>
           </div>
-          <div class="grid">
-            <div class="full">
-              <label>اسم الطالب رباعي <span class="req">*</span></label>
-              <input type="text" id="studentName" required placeholder="اكتب الاسم رباعيًا كاملًا كما في شهادة الميلاد (بدون أرقام)" />
-              <div class="hint">الأسماء المركبة مثل (عبد الرحمن / نجم الدين / حسب الله) تُحسب بشكل طبيعي</div>
-            </div>
 
-            <div>
-              <label>الصف الدراسي <span class="req">*</span></label>
-              <select id="grade" required>
-                <option value="">-- اختر الصف الدراسي --</option>
-              </select>
+          <!-- 2. لوحة منبثقة مميزة لبيانات التعليم الفني (تظهر عند اختيار "الفني") -->
+          <div id="techEduPanel" class="stage-subpanel stage-subpanel-tech hidden">
+            <div class="subpanel-header">
+              <span>بيانات التعليم الفني (التخصص والنظام)</span>
+              <span class="subpanel-pill">قسم التعليم الفني</span>
             </div>
-
-            <div>
-              <label>نوع الإعاقة <span class="req">*</span></label>
-              <select id="disabilityType" required onchange="updateIqHint()">
-                <option value="">-- اختر نوع الإعاقة --</option>
-                <option value="إعاقة ذهنية بسيطة">إعاقة ذهنية بسيطة</option>
-                <option value="اضطراب طيف التوحد">اضطراب طيف التوحد</option>
-                <option value="متلازمة داون">متلازمة داون</option>
-                <option value="شلل دماغي">شلل دماغي</option>
-                <option value="إعاقة حركية">إعاقة حركية</option>
-                <option value="ضعف بصر">ضعف بصر</option>
-                <option value="كف بصر">كفيف (كف بصر)</option>
-                <option value="ضعف سمع">ضعف سمع</option>
-                <option value="زرع قوقعة">زرع قوقعة</option>
-                <option value="صعوبات تعلم / بطء تعلم">صعوبات تعلم / بطء تعلم</option>
-                <option value="أخرى">أخرى (تُذكر في الملاحظات)</option>
-              </select>
+            <div class="subpanel-grid">
+              <div>
+                <label>نوع التعليم الفني</label>
+                <select id="techBranch">
+                  <option value="">-- اختر النوع --</option>
+                  <option value="صناعي">صناعي</option>
+                  <option value="تجاري">تجاري</option>
+                  <option value="زراعي">زراعي</option>
+                  <option value="فندقي">فندقي</option>
+                  <option value="تكنولوجيا تطبيقية">تكنولوجيا تطبيقية</option>
+                </select>
+              </div>
+              <div>
+                <label>نظام الدراسة</label>
+                <select id="techSystem">
+                  <option value="">-- اختر النظام --</option>
+                  <option value="نظام الجدارات">نظام الجدارات</option>
+                  <option value="نظام الثلاث سنوات">نظام الثلاث سنوات</option>
+                  <option value="نظام الخمس سنوات">نظام الخمس سنوات</option>
+                  <option value="التعليم والتدريب المزدوج">التعليم والتدريب المزدوج</option>
+                </select>
+              </div>
+              <div>
+                <label>المهنة / التخصص</label>
+                <input type="text" id="techProfession" placeholder="مثال: كهرباء، ميكانيكا، حاسبات، سكرتارية..." />
+              </div>
             </div>
+          </div>
 
-            <div>
-              <label>درجة الذكاء / المقياس</label>
-              <input type="text" id="iqScore" inputmode="decimal" placeholder="مثال: 68 أو 33 (كارز) أو 95" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" />
-              <div class="hint" id="iqHint">اختر نوع الإعاقة لعرض النطاق المعتاد</div>
+          <!-- 3. لوحة منبثقة مميزة للمرحلة الثانوية ونظام البكالوريا (تظهر عند اختيار "الثانوي") -->
+          <div id="secTrackPanel" class="stage-subpanel stage-subpanel-sec hidden">
+            <div class="subpanel-header">
+              <span>بيانات المرحلة الثانوية / البكالوريا</span>
+              <span class="subpanel-pill">الثانوي العام والبكالوريا</span>
             </div>
-
-            <div>
-              <label>تليفون ولي الأمر</label>
-              <input type="tel" id="parentPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx (يفضل إضافته عند توفره)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" />
+            <div class="subpanel-grid-2">
+              <div>
+                <label>النظام الدراسي</label>
+                <select id="secSystem" onchange="updateSecTracks()">
+                  <option value="">-- اختر النظام --</option>
+                  <option value="نظام البكالوريا المصرية">نظام البكالوريا المصرية</option>
+                  <option value="الثانوية العامة">الثانوية العامة</option>
+                </select>
+              </div>
+              <div>
+                <label>المسار / الشعبة</label>
+                <select id="secTrack">
+                  <option value="">-- اختر النظام أولًا --</option>
+                </select>
+              </div>
             </div>
+          </div>
 
-            <div>
-              <label>الرقم القومي (14 رقم) <span class="req">*</span></label>
-              <input type="text" id="nationalId" required maxlength="14" inputmode="numeric" placeholder="14 رقمًا بدون مسافات" oninput="handleNationalIdInput()" />
-              <div class="hint" id="idCounter">0 / 14 رقم (سيتم حساب تاريخ الميلاد والعمر تلقائيًا)</div>
+          <!-- 4. لوحة بيانات الدمج والتواصل -->
+          <div id="disabilityContactPanel" class="stage-subpanel stage-subpanel-disability">
+            <div class="subpanel-header">
+              <span>بيانات الدمج والتواصل</span>
+              <span class="subpanel-pill">التشخيص والملاحظات</span>
             </div>
+            <div class="grid">
+              <div>
+                <label>نوع الإعاقة <span class="req">*</span></label>
+                <select id="disabilityType" required onchange="updateIqHint()">
+                  <option value="">-- اختر نوع الإعاقة --</option>
+                  <option value="إعاقة ذهنية بسيطة">إعاقة ذهنية بسيطة</option>
+                  <option value="اضطراب طيف التوحد">اضطراب طيف التوحد</option>
+                  <option value="متلازمة داون">متلازمة داون</option>
+                  <option value="شلل دماغي">شلل دماغي</option>
+                  <option value="إعاقة حركية">إعاقة حركية</option>
+                  <option value="ضعف بصر">ضعف بصر</option>
+                  <option value="كف بصر">كفيف (كف بصر)</option>
+                  <option value="ضعف سمع">ضعف سمع</option>
+                  <option value="زرع قوقعة">زرع قوقعة</option>
+                  <option value="صعوبات تعلم / بطء تعلم">صعوبات تعلم / بطء تعلم</option>
+                  <option value="أخرى">أخرى (تُذكر في الملاحظات)</option>
+                </select>
+              </div>
 
-            <div>
-              <label>تاريخ الميلاد</label>
-              <input type="date" id="birthDate" onchange="updateAgeFromBirthDate()" />
-            </div>
+              <div>
+                <label>درجة الذكاء / المقياس</label>
+                <input type="text" id="iqScore" inputmode="decimal" placeholder="مثال: 68 أو 33 (كارز) أو 95" oninput="this.value=this.value.replace(/[^0-9.]/g,'')" />
+                <div class="hint" id="iqHint">اختر نوع الإعاقة لعرض النطاق المعتاد</div>
+              </div>
 
-            <div>
-              <label>العمر (بتاريخ اليوم)</label>
-              <input type="text" id="age" placeholder="يُحسب تلقائيًا" />
-            </div>
+              <div>
+                <label>تليفون ولي الأمر</label>
+                <input type="tel" id="parentPhone" maxlength="11" inputmode="numeric" placeholder="01xxxxxxxxx (يفضل إضافته عند توفره)" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" />
+              </div>
 
-            <div id="techFields" class="full hidden" style="display:none; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
-              <div id="genBox"><label>الشعبة / المسار <span class="req">*</span></label><select id="genTrack"></select></div>
-              <div><label>التخصص <span class="req">*</span></label><input type="text" id="techSpec" placeholder="مثال: فني مبيعات" /></div>
-              <div><label>النظام <span class="req">*</span></label><select id="techSystem"><option value="">-- اختر --</option><option value="جدارات">جدارات</option><option value="نظام قديم">نظام قديم</option><option value="عمال">عمال</option></select></div>
-              <div><label>القيد <span class="req">*</span></label><select id="techEnroll"><option value="">-- اختر --</option><option value="منتظم">منتظم</option><option value="منازل">منازل</option><option value="مهني">مهني</option></select></div>
-              <div><label>المرافق <span class="req">*</span></label><select id="techEscort"><option value="">-- اختر --</option><option value="نعم">نعم</option><option value="لا">لا</option></select></div>
-              <div><label>اللغة الأجنبية الثانية <span class="req">*</span></label><select id="techLang"><option value="">-- اختر --</option><option value="معفي">معفي</option><option value="غير معفي">غير معفي</option></select></div>
-            </div>
-
-            <div class="full">
-              <label>ملاحظات</label>
-              <textarea id="notes" rows="2" placeholder="أي ملاحظات إضافية..."></textarea>
+              <div>
+                <label>ملاحظات</label>
+                <input type="text" id="notes" placeholder="أي ملاحظات إضافية..." />
+              </div>
             </div>
           </div>
 
@@ -1435,7 +1878,61 @@
       } catch (e) {}
     }
 
+    function getStageMeta(stage) {
+      const map = {
+        'رياض الأطفال': { cls: 'stage-kg', icon: '', color: '#db2777', label: 'رياض الأطفال' },
+        'التعليم الابتدائي': { cls: 'stage-primary', icon: '', color: '#2563eb', label: 'التعليم الابتدائي' },
+        'التعليم الإعدادي': { cls: 'stage-prep', icon: '', color: '#0f766e', label: 'التعليم الإعدادي' },
+        'الثانوي': { cls: 'stage-sec', icon: '', color: '#4338ca', label: 'الثانوي / البكالوريا' },
+        'المهني': { cls: 'stage-voc', icon: '', color: '#047857', label: 'التعليم المهني' },
+        'الفني': { cls: 'stage-tech', icon: '', color: '#d97706', label: 'التعليم الفني' },
+        'التعليم المجتمعي والفصل الواحد': { cls: 'stage-comm', icon: '', color: '#7e22ce', label: 'التعليم المجتمعي' },
+        'التربية الخاصة': { cls: 'stage-special', icon: '', color: '#475569', label: 'التربية الخاصة' }
+      };
+      return map[stage] || { cls: 'stage-other', icon: '', color: '#cbd5e1', label: stage || '' };
+    }
+
+    function updateStageSubPanels(stage) {
+      const techPanel = document.getElementById('techEduPanel');
+      const secPanel = document.getElementById('secTrackPanel');
+      if (techPanel) techPanel.classList.toggle('hidden', stage !== 'الفني');
+      if (secPanel) secPanel.classList.toggle('hidden', stage !== 'الثانوي');
+    }
+
+    function updateSecTracks() {
+      const sys = document.getElementById('secSystem').value;
+      const trackSel = document.getElementById('secTrack');
+      if (!trackSel) return;
+      const tracks = sys === 'نظام البكالوريا المصرية'
+        ? ['مسار الطب وعلوم الحياة', 'مسار الهندسة وعلوم الحاسب', 'مسار الأعمال', 'مسار الآداب والفنون']
+        : (sys === 'الثانوية العامة'
+          ? ['الصف الأول (عام)', 'الشعبة العلمية (علوم)', 'الشعبة العلمية (رياضة)', 'الشعبة الأدبية']
+          : []);
+      trackSel.innerHTML = tracks.length
+        ? '<option value="">-- اختر المسار / الشعبة --</option>' + tracks.map(t => '<option value="' + t + '">' + t + '</option>').join('')
+        : '<option value="">-- اختر النظام أولًا --</option>';
+    }
+
+    function applyFormStageAccent(stage) {
+      const card = document.getElementById('schoolInfoCard');
+      const badge = document.getElementById('formStageBadge');
+      if (!card || !badge) return;
+      updateStageSubPanels(stage);
+      if (!stage) {
+        badge.className = 'stage-badge hidden';
+        badge.textContent = '';
+        card.style.borderRightColor = '';
+        return;
+      }
+      const meta = getStageMeta(stage);
+      badge.className = 'stage-badge ' + meta.cls;
+      badge.textContent = meta.label;
+      card.style.borderRightColor = meta.color;
+    }
+
     function onSchoolTypeChange() {
+      const selectedType = document.getElementById('schoolType').value;
+      applyFormStageAccent(selectedType);
       renderSchoolOptions();
       updateGradeOptions();
     }
@@ -1570,7 +2067,6 @@
       const schoolType = document.getElementById('schoolType').value;
       const gradeSelect = document.getElementById('grade');
       const prev = gradeSelect.value;
-      const tech = document.getElementById('techFields');
       const list = GRADES_BY_TYPE[schoolType] || ALL_GRADES;
 
       gradeSelect.innerHTML = '<option value="">-- اختر الصف الدراسي --</option>';
@@ -1581,34 +2077,6 @@
         gradeSelect.appendChild(opt);
       });
       if (prev && list.includes(prev)) gradeSelect.value = prev;
-      gradeSelect.onchange = updateExtraFields;
-      updateExtraFields();
-    }
-
-    function updateExtraFields() {
-      const type = document.getElementById('schoolType').value;
-      const grade = document.getElementById('grade').value;
-      const isTech = type === 'الفني';
-      const isGen = type === 'الثانوي' && (grade === 'الثاني الثانوي' || grade === 'الثالث الثانوي');
-      const box = document.getElementById('techFields');
-      box.classList.toggle('hidden', !(isTech || isGen));
-      box.style.display = isTech || isGen ? 'grid' : 'none';
-      document.getElementById('techSpec').parentElement.style.display = isTech ? '' : 'none';
-      document.getElementById('techSystem').parentElement.style.display = isTech ? '' : 'none';
-      document.getElementById('genBox').style.display = isGen ? '' : 'none';
-      const mehany = document.querySelector('#techEnroll option[value="مهني"]');
-      mehany.hidden = mehany.disabled = !isTech;
-      if (!isTech && document.getElementById('techEnroll').value === 'مهني') document.getElementById('techEnroll').value = '';
-
-      const groups = grade === 'الثاني الثانوي'
-        ? { 'بكالوريا': ['الطب وعلوم الحياة', 'الهندسة وعلوم الحاسب', 'الأعمال', 'الآداب والفنون'], 'ثانوية عامة': ['علمي', 'أدبي'] }
-        : { 'بكالوريا': ['الطب وعلوم الحياة', 'الهندسة وعلوم الحاسب', 'الأعمال', 'الآداب والفنون'], 'ثانوية عامة': ['علمي علوم', 'علمي رياضة', 'أدبي'] };
-      const track = document.getElementById('genTrack');
-      const old = track.value;
-      track.innerHTML = '<option value="">-- اختر --</option>' + Object.keys(groups).map(k =>
-        '<optgroup label="' + k + '">' + groups[k].map(v => '<option value="' + v + '">' + v + '</option>').join('') + '</optgroup>').join('');
-      track.value = old;
-      if (track.selectedIndex < 0) track.value = '';
     }
 
     function updateIqHint() {
@@ -1818,6 +2286,26 @@
 
       saveSchoolLocally();
 
+      let finalNotes = document.getElementById('notes').value.trim();
+      const extraParts = [];
+      if (schoolType === 'الفني') {
+        const tb = document.getElementById('techBranch').value;
+        const ts = document.getElementById('techSystem').value;
+        const tp = document.getElementById('techProfession').value.trim();
+        if (tb) extraParts.push('النوع: ' + tb);
+        if (ts) extraParts.push('النظام: ' + ts);
+        if (tp) extraParts.push('المهنة: ' + tp);
+      } else if (schoolType === 'الثانوي') {
+        const ss = document.getElementById('secSystem').value;
+        const st = document.getElementById('secTrack').value;
+        if (ss) extraParts.push('النظام: ' + ss);
+        if (st) extraParts.push('المسار/الشعبة: ' + st);
+      }
+      if (extraParts.length) {
+        const prefix = '[' + extraParts.join(' | ') + ']';
+        finalNotes = finalNotes ? (prefix + ' — ' + finalNotes) : prefix;
+      }
+
       const payload = {
         schoolName: schoolName,
         schoolType: schoolType,
@@ -1829,17 +2317,8 @@
         nationalId: nationalId,
         birthDate: document.getElementById('birthDate').value,
         age: document.getElementById('age').value,
-        notes: document.getElementById('notes').value
+        notes: finalNotes
       };
-      const techIds = ['techSpec', 'techSystem', 'techEnroll', 'techEscort', 'techLang'];
-      techIds.forEach(id => payload[id] = document.getElementById(id).value.trim());
-      const isGen = schoolType === 'الثانوي' && (payload.grade === 'الثاني الثانوي' || payload.grade === 'الثالث الثانوي');
-      if (isGen) {
-        payload.techSpec = document.getElementById('genTrack').value;
-        payload.techSystem = '';
-      }
-      const needed = schoolType === 'الفني' ? techIds : isGen ? ['techSpec', 'techEnroll', 'techEscort', 'techLang'] : [];
-      if (needed.some(id => !payload[id])) return showAlert('error', 'برجاء استكمال البيانات الإضافية للمرحلة الثانوية.');
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
@@ -1850,7 +2329,7 @@
         if (res.regClosed) applyRegistrationLockUI(true);
         if (res.ok) {
           showAlert('success', res.message);
-          ['studentName', 'grade', 'disabilityType', 'iqScore', 'parentPhone', 'nationalId', 'birthDate', 'age', 'notes', 'genTrack', 'techSpec', 'techSystem', 'techEnroll', 'techEscort', 'techLang'].forEach(id => {
+          ['studentName', 'grade', 'disabilityType', 'iqScore', 'parentPhone', 'nationalId', 'birthDate', 'age', 'notes'].forEach(id => {
             document.getElementById(id).value = '';
           });
           document.getElementById('idCounter').textContent = '0 / 14 رقم (سيتم حساب تاريخ الميلاد والعمر تلقائيًا)';
@@ -2327,9 +2806,11 @@
         const done = sent + none;
         const pending = total - done;
         const safeStage = stName.replace(/'/g, "\\'");
+        const stMeta = getStageMeta(stName);
+        const rowClass = stName === 'الفني' ? ' class="stage-row-tech"' : '';
 
-        html += '<tr>' +
-          '<td style="font-weight:700;">' + stName + '</td>' +
+        html += '<tr' + rowClass + '>' +
+          '<td style="font-weight:700;"><span class="stage-badge ' + stMeta.cls + '">' + stMeta.icon + ' ' + stMeta.label + '</span></td>' +
           '<td>' + total + '</td>' +
           '<td style="color:#166534; font-weight:700;">' + sent + '</td>' +
           '<td style="color:#1e40af; font-weight:700;">' + none + '</td>' +
@@ -2361,10 +2842,13 @@
       const done = sent + none;
       const pending = list.length - done;
 
-      banner.textContent =
+      const meta = getStageMeta(stage);
+      banner.innerHTML =
+        '<span class="stage-badge ' + meta.cls + '" style="margin-left:8px;">' + meta.icon + ' ' + meta.label + '</span>' +
         'ملخص مرحلة (' + stage + '): الإجمالي ' + list.length + ' مدرسة | ' +
         'اللي جاب: ' + done + ' (' + sent + ' طلاب + ' + none + ' لا يوجد) | ' +
         'اللي ما جابش: ' + pending + ' مدرسة';
+      banner.style.borderColor = meta.color;
       banner.classList.remove('hidden');
     }
 
@@ -2479,11 +2963,19 @@
           (s.status === 'لا يوجد طلاب دمج' ? 'badge-none' :
           (s.status === 'مستبعدة' ? 'badge-excluded' : 'badge-pending'));
 
-        [idx + 1, s.code, s.name, s.type].forEach(v => {
+        [idx + 1, s.code, s.name].forEach(v => {
           const td = document.createElement('td');
           td.textContent = v;
           tr.appendChild(td);
         });
+
+        const tdStage = document.createElement('td');
+        const stMeta = getStageMeta(s.type);
+        const stSpan = document.createElement('span');
+        stSpan.className = 'stage-badge ' + stMeta.cls;
+        stSpan.textContent = stMeta.icon + ' ' + stMeta.label;
+        tdStage.appendChild(stSpan);
+        tr.appendChild(tdStage);
 
         const tdStatus = document.createElement('td');
         const span = document.createElement('span');
@@ -2875,5 +3367,89 @@
       });
     }
   </script>
+
+  <!-- ========== [SEASONAL-EFFECTS-START] سكريبت تساقط الثلج للشتاء والسنة الجديدة (يمكن حذفه بالكامل دون أي تأثير على التطبيق) ========== -->
+  <script id="seasonal-effects-js">
+    (function () {
+      const canvas = document.getElementById('winterSnowCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, flakes = [], animId = null;
+      let snowActive = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createFlake() {
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 1.6 + Math.random() * 3.4,
+          vy: 0.55 + Math.random() * 1.15,
+          vx: -0.35 + Math.random() * 0.7,
+          alpha: 0.35 + Math.random() * 0.5,
+          wobble: Math.random() * Math.PI * 2
+        };
+      }
+
+      function initFlakes() {
+        const count = Math.min(65, Math.max(28, Math.floor(window.innerWidth / 22)));
+        flakes = Array.from({ length: count }, createFlake);
+      }
+
+      function draw() {
+        if (!snowActive) {
+          ctx.clearRect(0, 0, width, height);
+          return;
+        }
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.wobble += 0.018;
+          f.x += f.vx + Math.sin(f.wobble) * 0.35;
+          f.y += f.vy;
+
+          if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
+          if (f.x > width + 8) { f.x = -8; }
+          if (f.x < -8) { f.x = width + 8; }
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(186, 230, 253, ' + f.alpha + ')';
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+          ctx.shadowBlur = 4;
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        animId = requestAnimationFrame(draw);
+      }
+
+      window.toggleWinterSnow = function () {
+        snowActive = !snowActive;
+        const btn = document.getElementById('toggleSnowBtn');
+        if (btn) btn.textContent = snowActive ? 'إيقاف الثلج ❄️' : 'تشغيل الثلج ❄️';
+        if (snowActive) {
+          cancelAnimationFrame(animId);
+          draw();
+        } else {
+          cancelAnimationFrame(animId);
+          ctx.clearRect(0, 0, width, height);
+        }
+      };
+
+      window.addEventListener('resize', () => { resize(); initFlakes(); });
+      resize();
+      initFlakes();
+      if (snowActive) {
+        draw();
+      } else {
+        const btn = document.getElementById('toggleSnowBtn');
+        if (btn) btn.textContent = 'تشغيل الثلج ❄️';
+      }
+    })();
+  </script>
+  <!-- ========== [SEASONAL-EFFECTS-END] ========== -->
 </body>
 </html>
