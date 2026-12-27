@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -852,7 +852,7 @@
                 </select>
               </div>
               <div>
-                <label>نظام الدراسة</label>
+                <label>نظام الدراسة <span class="req">*</span></label>
                 <select id="techSystem">
                   <option value="">-- اختر النظام --</option>
                   <option value="نظام الجدارات">نظام الجدارات</option>
@@ -862,8 +862,37 @@
                 </select>
               </div>
               <div>
-                <label>المهنة / التخصص</label>
+                <label>التخصص / المهنة <span class="req">*</span></label>
                 <input type="text" id="techProfession" placeholder="مثال: كهرباء، ميكانيكا، حاسبات، سكرتارية..." />
+              </div>
+              <div>
+                <label>القيد <span class="req">*</span></label>
+                <select id="techEnroll">
+                  <option value="">-- اختر القيد --</option>
+                  <option value="منتظم">منتظم</option>
+                  <option value="خدمات">خدمات</option>
+                  <option value="عمال">عمال</option>
+                  <option value="منازل">منازل</option>
+                </select>
+              </div>
+              <div>
+                <label>المرافق <span class="req">*</span></label>
+                <select id="techEscort">
+                  <option value="">-- اختر حالة المرافق --</option>
+                  <option value="لا يوجد">لا يوجد</option>
+                  <option value="يوجد مرافق">يوجد مرافق</option>
+                </select>
+              </div>
+              <div>
+                <label>اللغة الثانية <span class="req">*</span></label>
+                <select id="techLang">
+                  <option value="">-- اختر اللغة الثانية --</option>
+                  <option value="فرنساوي">فرنساوي</option>
+                  <option value="ألماني">ألماني</option>
+                  <option value="إيطالي">إيطالي</option>
+                  <option value="إسباني">إسباني</option>
+                  <option value="لا يوجد">لا يوجد</option>
+                </select>
               </div>
             </div>
           </div>
@@ -874,7 +903,7 @@
               <span>بيانات المرحلة الثانوية / البكالوريا</span>
               <span class="subpanel-pill">الثانوي العام والبكالوريا</span>
             </div>
-            <div class="subpanel-grid-2">
+            <div class="subpanel-grid">
               <div>
                 <label>النظام الدراسي</label>
                 <select id="secSystem" onchange="updateSecTracks()">
@@ -884,9 +913,37 @@
                 </select>
               </div>
               <div>
-                <label>المسار / الشعبة</label>
+                <label>المسار / الشعبة <span class="req">*</span></label>
                 <select id="secTrack">
                   <option value="">-- اختر النظام أولًا --</option>
+                </select>
+              </div>
+              <div>
+                <label>القيد <span class="req">*</span></label>
+                <select id="secEnroll">
+                  <option value="">-- اختر القيد --</option>
+                  <option value="منتظم">منتظم</option>
+                  <option value="خدمات">خدمات</option>
+                  <option value="منازل">منازل</option>
+                </select>
+              </div>
+              <div>
+                <label>المرافق <span class="req">*</span></label>
+                <select id="secEscort">
+                  <option value="">-- اختر حالة المرافق --</option>
+                  <option value="لا يوجد">لا يوجد</option>
+                  <option value="يوجد مرافق">يوجد مرافق</option>
+                </select>
+              </div>
+              <div>
+                <label>اللغة الثانية <span class="req">*</span></label>
+                <select id="secLang">
+                  <option value="">-- اختر اللغة الثانية --</option>
+                  <option value="فرنساوي">فرنساوي</option>
+                  <option value="ألماني">ألماني</option>
+                  <option value="إيطالي">إيطالي</option>
+                  <option value="إسباني">إسباني</option>
+                  <option value="لا يوجد">لا يوجد</option>
                 </select>
               </div>
             </div>
@@ -1826,7 +1883,7 @@
       if (saved) {
         try {
           const data = JSON.parse(saved);
-          if (data.schoolType) document.getElementById('schoolType').value = data.schoolType;
+          if (data.schoolType) { document.getElementById('schoolType').value = data.schoolType; applyFormStageAccent(data.schoolType); }
           renderSchoolOptions();
           updateGradeOptions();
           if (data.isManual) {
@@ -1996,6 +2053,7 @@
         const chosenOpt = select.options[select.selectedIndex];
         if (chosenOpt && chosenOpt.dataset.type && !document.getElementById('schoolType').value) {
           document.getElementById('schoolType').value = chosenOpt.dataset.type;
+          applyFormStageAccent(chosenOpt.dataset.type);
           updateGradeOptions();
         }
       }
@@ -2111,6 +2169,7 @@
     function clearSchoolInfo() {
       localStorage.removeItem('inclusion_school_v4');
       document.getElementById('schoolType').value = '';
+      applyFormStageAccent('');
       document.getElementById('schoolSearchInput').value = '';
       document.getElementById('manualSchoolName').value = '';
       document.getElementById('manualSchoolWrap').classList.add('hidden');
@@ -2284,40 +2343,56 @@
         }
       }
 
-      saveSchoolLocally();
-
+      const gradeVal = document.getElementById('grade').value;
+      let techSpec = '', techSystem = '', techEnroll = '', techEscort = '', techLang = '';
       let finalNotes = document.getElementById('notes').value.trim();
-      const extraParts = [];
+
       if (schoolType === 'الفني') {
         const tb = document.getElementById('techBranch').value;
-        const ts = document.getElementById('techSystem').value;
+        techSystem = document.getElementById('techSystem').value;
         const tp = document.getElementById('techProfession').value.trim();
-        if (tb) extraParts.push('النوع: ' + tb);
-        if (ts) extraParts.push('النظام: ' + ts);
-        if (tp) extraParts.push('المهنة: ' + tp);
+        techSpec = tb && tp ? (tb + ' - ' + tp) : (tp || tb);
+        techEnroll = document.getElementById('techEnroll').value;
+        techEscort = document.getElementById('techEscort').value;
+        techLang = document.getElementById('techLang').value;
+
+        if (!techSpec || !techSystem || !techEnroll || !techEscort || !techLang) {
+          showAlert('error', 'برجاء استكمال بيانات التعليم الفني (النظام، التخصص/المهنة، القيد، المرافق، اللغة الثانية).');
+          return;
+        }
       } else if (schoolType === 'الثانوي') {
-        const ss = document.getElementById('secSystem').value;
-        const st = document.getElementById('secTrack').value;
-        if (ss) extraParts.push('النظام: ' + ss);
-        if (st) extraParts.push('المسار/الشعبة: ' + st);
+        techSystem = document.getElementById('secSystem').value;
+        techSpec = document.getElementById('secTrack').value;
+        techEnroll = document.getElementById('secEnroll').value;
+        techEscort = document.getElementById('secEscort').value;
+        techLang = document.getElementById('secLang').value;
+
+        const isGen = (gradeVal === 'الثاني الثانوي' || gradeVal === 'الثالث الثانوي');
+        if (isGen && (!techSpec || !techEnroll || !techEscort || !techLang)) {
+          showAlert('error', 'برجاء استكمال بيانات المرحلة الثانوية (المسار/الشعبة، القيد، المرافق، اللغة الثانية).');
+          return;
+        }
       }
-      if (extraParts.length) {
-        const prefix = '[' + extraParts.join(' | ') + ']';
-        finalNotes = finalNotes ? (prefix + ' — ' + finalNotes) : prefix;
-      }
+
+      saveSchoolLocally();
 
       const payload = {
         schoolName: schoolName,
         schoolType: schoolType,
         studentName: studentName,
-        grade: document.getElementById('grade').value,
+        grade: gradeVal,
         disabilityType: disabilityType,
         iqScore: iqScore,
         parentPhone: parentPhone,
         nationalId: nationalId,
         birthDate: document.getElementById('birthDate').value,
         age: document.getElementById('age').value,
-        notes: finalNotes
+        notes: finalNotes,
+        techSpec: techSpec,
+        techSystem: techSystem,
+        techEnroll: techEnroll,
+        techEscort: techEscort,
+        techLang: techLang
       };
 
       const btn = document.getElementById('submitBtn');
